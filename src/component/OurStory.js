@@ -231,6 +231,80 @@ function TimelineEndSparkle({ isDark, spineScaleY }) {
   );
 }
 
+// Timeline Center Milestone Node with fast 3-4 spin on hover
+function TimelineCenterNode({ item, isDark }) {
+  const [rotation, setRotation] = useState(0);
+  const [isSpinning, setIsSpinning] = useState(false);
+
+  const triggerFastSpin = () => {
+    if (isSpinning) return;
+    setIsSpinning(true);
+    // 1440 degrees = exactly 4 full 360-degree spins
+    setRotation((prev) => prev + 1440);
+  };
+
+  return (
+    <div className="absolute top-8 sm:top-10 lg:top-1/2 lg:-translate-y-1/2 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+      <motion.div
+        whileHover={{ scale: 1.15 }}
+        whileTap={{ scale: 0.95 }}
+        transition={{ type: "spring", stiffness: 380, damping: 20 }}
+        className="cursor-pointer"
+        onMouseEnter={triggerFastSpin}
+        onClick={triggerFastSpin}
+      >
+        <div className="relative flex items-center justify-center">
+          {/* Expanding Radar Ping Waves */}
+          <span
+            className="absolute w-12 h-12 rounded-2xl animate-ping opacity-40 pointer-events-none"
+            style={{ backgroundColor: item.glowColor }}
+          />
+          {/* Outer Glow Halo */}
+          <div
+            className={`absolute w-14 h-14 rounded-full blur-md transition-all duration-300 pointer-events-none ${
+              isSpinning ? "opacity-100 scale-125" : "opacity-75 group-hover:opacity-100"
+            }`}
+            style={{ backgroundColor: item.glowColor }}
+          />
+          {/* Node Frame */}
+          <div
+            className={`relative w-12 h-12 rounded-2xl flex items-center justify-center border-2 shadow-xl transition-all duration-300 ${
+              isDark
+                ? "bg-slate-950 border-white/20 group-hover:border-emerald-400 shadow-black/60"
+                : "bg-white border-slate-300 group-hover:border-emerald-500 shadow-md"
+            } ${isSpinning ? "border-emerald-400 ring-2 ring-emerald-400/40" : ""}`}
+          >
+            {/* Rapidly Spinning Icon (Spins 4 times fast and stops cleanly) */}
+            <motion.img
+              src={item.icon}
+              alt={item.title}
+              animate={{
+                rotate: rotation,
+                scale: isSpinning ? 1.18 : 1,
+              }}
+              transition={{
+                rotate: {
+                  duration: 0.75,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                scale: {
+                  duration: 0.2,
+                },
+              }}
+              onAnimationComplete={() => {
+                setIsSpinning(false);
+              }}
+              className={`w-6 h-6 object-contain select-none pointer-events-none ${
+                isDark ? "invert brightness-200" : ""
+              }`}
+            />
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 const MILESTONES = [
   {
     id: "m1",
@@ -633,43 +707,7 @@ const OurStory = () => {
                       {/* ======================================================= */}
                       {/* CENTER SPINE NODE WITH ILLUMINATED RING & RADAR PULSE   */}
                       {/* ======================================================= */}
-                      <div className="absolute top-8 sm:top-10 lg:top-1/2 lg:-translate-y-1/2 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-                        <motion.div
-                          whileHover={{ scale: 1.18, rotate: 5 }}
-                          whileTap={{ scale: 0.95 }}
-                          transition={{ type: "spring", stiffness: 380, damping: 20 }}
-                          className="cursor-pointer"
-                        >
-                          <div className="relative flex items-center justify-center">
-                            {/* Expanding Radar Ping Waves */}
-                            <span
-                              className="absolute w-12 h-12 rounded-2xl animate-ping opacity-40 pointer-events-none"
-                              style={{ backgroundColor: item.glowColor }}
-                            />
-                            {/* Outer Glow Halo */}
-                            <div
-                              className="absolute w-14 h-14 rounded-full blur-md opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none"
-                              style={{ backgroundColor: item.glowColor }}
-                            />
-                            {/* Node Circle Frame */}
-                            <div
-                              className={`relative w-12 h-12 rounded-2xl flex items-center justify-center border-2 shadow-xl transition-all duration-300 ${
-                                isDark
-                                  ? "bg-slate-950 border-white/20 group-hover:border-emerald-400 shadow-black/60"
-                                  : "bg-white border-slate-300 group-hover:border-emerald-500 shadow-md"
-                              }`}
-                            >
-                              <img
-                                src={item.icon}
-                                alt={item.title}
-                                className={`w-6 h-6 object-contain transition-transform duration-300 group-hover:scale-110 ${
-                                  isDark ? "invert brightness-200" : ""
-                                }`}
-                              />
-                            </div>
-                          </div>
-                        </motion.div>
-                      </div>
+                      <TimelineCenterNode item={item} isDark={isDark} />
 
                       {/* ======================================================= */}
                       {/* DESKTOP LUMINOUS CONNECTOR BEAMS (SOLID 56PX DUAL ARMS) */}
