@@ -1,27 +1,7 @@
-// discover images
-import Adobe from "../image/adobe.png";
-import ui from "../image/web-design.png";
-import photo from "../image/image-editing.png";
-import video from "../image/video-editing.png";
-import paper from "../image/paper-crafts.png";
-import cardboard from "../image/box.png";
-import decorations from "../image/decorations.png";
-import Kids from "../image/playtime.png";
-import Sports from "../image/sports.png";
-import Languages from "../image/presentation.png";
-import Cooking from "../image/cooking.png";
-import Women from "../image/hair-styling.png";
-
 // members image
-// import member from "../image/ourTeams/member img.png";
 import jai from "../image/ourTeams/team_Members/jayakumar.webp";
 import rahul from "../image/ourTeams/team_Members/rahul.webp";
 import yogi from "../image/ourTeams/team_Members/yogeeswaran.webp";
-
-//OurCreators image
-import create from "../image/ourCreator/stephanie-liverani-Zz5LQe-VSMY-unsplash 1.svg";
-import insta from "../image/social media svg/instagram Default.svg";
-import yt from "../image/social media svg/mingcute_youtube-line.svg";
 
 // Vacancies image
 import uiux from "../image/careers/jobs-icon/responsive-design.png";
@@ -58,83 +38,6 @@ export const price = [
     spec2: "No Ads",
     spec3: "Unlimited Videos",
     spec4: "Daily New Videos",
-  },
-];
-
-//   Home page Discover Section
-
-export const discover = [
-  {
-    id: "1",
-    image: Adobe,
-    title: "Adobe Tools",
-    desc: "A tools are widely used in the creative industry",
-  },
-  {
-    id: "2",
-    image: ui,
-    title: "UI/UX Design Tools",
-    desc: "Advanced UI/UX Design Videos for Professional Creatives",
-  },
-  {
-    id: "3",
-    image: photo,
-    title: "Photo Editing",
-    desc: "Best photo editing Tips and Tricks",
-  },
-  {
-    id: "4",
-    image: video,
-    title: "Video Editing",
-    desc: " Some popular video editing software Tricks",
-  },
-  {
-    id: "5",
-    image: paper,
-    title: "Paper Craft",
-    desc: "Paper crafts are a great way to learn new skills and have fun.",
-  },
-  {
-    id: "6",
-    image: cardboard,
-    title: "Cardboard Craft",
-    desc: "Cardboard is an excellent medium for craft work.",
-  },
-  {
-    id: "7",
-    image: decorations,
-    title: "Decorations",
-    desc: "Unique Decorations for Every Occasion",
-  },
-  {
-    id: "8",
-    image: Kids,
-    title: "Kids",
-    desc: "Fun & Educational Activities for Kids Inspire Learning & Grow",
-  },
-  {
-    id: "9",
-    image: Sports,
-    title: "Sports",
-    desc: "Incredible Sports Videos for Every Athlete and Fan",
-  },
-  {
-    id: "10",
-    image: Languages,
-    title: "Languages",
-    desc: "Unlock the Power of Language Learning with our Videos",
-  },
-  {
-    id: "11",
-    image: Cooking,
-    title: "Cooking",
-    desc: "Delicious Recipes and Step-by-Step Cooking Videos to Inspire You",
-  },
-  {
-    id: "12",
-    image: Women,
-    title: "Women's Style",
-    desc: "We have 2,000+ videos of real women.",
   },
 ];
 
@@ -304,156 +207,200 @@ export const faqmap = [
   },
 ];
 
-// OurCreator
-export const sampleData = [
+// OurCreators - Curated Trending Creator Directory
+export const creatorsData = [
   {
     id: "1",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Aarav Verma",
+    profession: "Drawing Artist",
+    category: "Art & Drawing",
+    creatorimage: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=520&q=80",
+    bio: "Hyper-realistic charcoal portraits, perspective sketching, and 60-second anatomy breakdowns.",
+    trendingRank: 1,
+    isTrending: true,
+    verified: true,
+    followersCount: 245000,
+    followersLabel: "245K",
+    videosCount: 142,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "2",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Meera Nair",
+    profession: "Mehandi Artist",
+    category: "Mehandi & Crafts",
+    creatorimage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=520&q=80",
+    bio: "Intricate bridal henna patterns, Arabic floral motifs, and beginner mandala cone tutorials.",
+    trendingRank: 2,
+    isTrending: true,
+    verified: true,
+    followersCount: 198000,
+    followersLabel: "198K",
+    videosCount: 118,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "3",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Jayakumar S",
+    profession: "Tech & Creator Strategist",
+    category: "Tech & Design",
+    creatorimage: jai,
+    bio: "Sharing behind-the-scenes product building, creator growth playbooks, and infotainment workflows.",
+    trendingRank: 3,
+    isTrending: true,
+    verified: true,
+    followersCount: 174000,
+    followersLabel: "174K",
+    videosCount: 96,
+    instalink: "https://www.instagram.com/yosoyjayakumar/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "4",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Riya Kapoor",
+    profession: "Watercolor Illustrator",
+    category: "Art & Drawing",
+    creatorimage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=520&q=80",
+    bio: "Luminous wet-on-wet landscapes, gouache travel journals, and daily color-mixing reels.",
+    trendingRank: 4,
+    isTrending: true,
+    verified: true,
+    followersCount: 152000,
+    followersLabel: "152K",
+    videosCount: 84,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "5",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Kabir Malhotra",
+    profession: "Portrait Photographer",
+    category: "Photo & Video",
+    creatorimage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=520&q=80",
+    bio: "Cinematic street lighting, mobile framing hacks, and Lightroom color-grading recipes.",
+    trendingRank: 5,
+    isTrending: true,
+    verified: false,
+    followersCount: 136000,
+    followersLabel: "136K",
+    videosCount: 109,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "6",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Ananya Iyer",
+    profession: "Calligraphy Artist",
+    category: "Art & Drawing",
+    creatorimage: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=520&q=80",
+    bio: "Modern brush lettering, copperplate nib flourishes, and aesthetic journaling layouts.",
+    trendingRank: 6,
+    isTrending: true,
+    verified: true,
+    followersCount: 119000,
+    followersLabel: "119K",
+    videosCount: 73,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "7",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Zoya Khan",
+    profession: "Mehandi Artist",
+    category: "Mehandi & Crafts",
+    creatorimage: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=520&q=80",
+    bio: "Contemporary minimal henna cuffs, festive back-hand designs, and organic stain care tips.",
+    trendingRank: 7,
+    isTrending: false,
+    verified: true,
+    followersCount: 104000,
+    followersLabel: "104K",
+    videosCount: 91,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "8",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Devansh Kulkarni",
+    profession: "3D & Motion Designer",
+    category: "Tech & Design",
+    creatorimage: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=520&q=80",
+    bio: "Blender stylized renders, After Effects micro-interactions, and crisp UI motion studies.",
+    trendingRank: 8,
+    isTrending: true,
+    verified: true,
+    followersCount: 95000,
+    followersLabel: "95K",
+    videosCount: 64,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "9",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Sanya Deshmukh",
+    profession: "Origami & Paper Artist",
+    category: "Mehandi & Crafts",
+    creatorimage: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=520&q=80",
+    bio: "Kinetic paper sculptures, pop-up cards, and zero-glue modular geometric origami.",
+    trendingRank: 9,
+    isTrending: false,
+    verified: false,
+    followersCount: 82000,
+    followersLabel: "82K",
+    videosCount: 112,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "10",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Rohan Chatterjee",
+    profession: "Culinary Creator",
+    category: "Lifestyle & Food",
+    creatorimage: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=520&q=80",
+    bio: "15-minute street food recreations, plating precision, and aromatic spice science.",
+    trendingRank: 10,
+    isTrending: false,
+    verified: true,
+    followersCount: 165000,
+    followersLabel: "165K",
+    videosCount: 130,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "11",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Ishaan Mehta",
+    profession: "Drawing Artist",
+    category: "Art & Drawing",
+    creatorimage: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=520&q=80",
+    bio: "Ink fineliner urban sketching, manga character dynamics, and quick shading drills.",
+    trendingRank: 11,
+    isTrending: false,
+    verified: true,
+    followersCount: 89000,
+    followersLabel: "89K",
+    videosCount: 77,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
   {
     id: "12",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
-    youtubelink: "https://www.youtube.com/@LowPowDev",
-  },
-  {
-    id: "13",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
-    youtubelink: "https://www.youtube.com/@LowPowDev",
-  },
-  {
-    id: "14",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
-    youtubelink: "https://www.youtube.com/@LowPowDev",
-  },
-  {
-    id: "15",
-    creatorimage: create,
-    name: "jai",
-    instagram: insta,
-    instalink:
-      "https://www.instagram.com/yosoyjayakumar/?utm_source=ig_web_button_share_sheet&igshid=OGQ5ZDc2ODk2ZA==",
-    youtube: yt,
+    name: "Niharika Joshi",
+    profession: "Video Editor & Colorist",
+    category: "Photo & Video",
+    creatorimage: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=520&q=80",
+    bio: "Seamless match-cut transitions, DaVinci Resolve film emulation, and audio rhythm tricks.",
+    trendingRank: 12,
+    isTrending: true,
+    verified: true,
+    followersCount: 141000,
+    followersLabel: "141K",
+    videosCount: 88,
+    instalink: "https://www.instagram.com/DefoApp/",
     youtubelink: "https://www.youtube.com/@LowPowDev",
   },
 ];
+
+export const sampleData = creatorsData;

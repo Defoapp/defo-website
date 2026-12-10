@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { motion, useScroll, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform, useInView, AnimatePresence } from "framer-motion";
 
 import Navbar from "../component/Navbar/Navbar";
 import Footer from "../component/footer/Footer";
@@ -70,6 +70,8 @@ function TimelineEndSparkle({ isDark, spineScaleY }) {
   const blastScale = useTransform(spineScaleY, [0.65, 0.95], [0.75, 1.05]);
   const blastOpacity = useTransform(spineScaleY, [0.55, 0.9], [0.4, 1]);
   const [burstActive, setBurstActive] = useState(false);
+  const sparkleRef = useRef(null);
+  const isSparkleInView = useInView(sparkleRef, { amount: 0.05 });
 
   const handleOrbClick = () => {
     setBurstActive(true);
@@ -79,25 +81,25 @@ function TimelineEndSparkle({ isDark, spineScaleY }) {
   return (
     <>
       {/* Central Flash Aura & Blast Shockwaves (at the exact terminus tip of the laser line) */}
-      <div className="absolute bottom-0 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 translate-y-1/2 z-30 flex items-center justify-center">
+      <div ref={sparkleRef} className="absolute bottom-0 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 translate-y-1/2 z-30 flex items-center justify-center">
         <motion.div
           style={{ scale: blastScale, opacity: blastOpacity }}
           className="relative flex items-center justify-center"
         >
           {/* Connection Collar at exact line terminus */}
-          <div className="absolute -top-4 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_#ffffff,0_0_20px_#00f298] animate-ping" />
+          <div className={`absolute -top-4 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_#ffffff,0_0_20px_#00f298] ${isSparkleInView ? "animate-ping" : ""}`} />
 
           {/* Large Ambient Radial Glow Flare */}
           <div
-            className="absolute w-52 h-52 rounded-full blur-3xl opacity-80 pointer-events-none animate-pulse"
+            className={`absolute w-52 h-52 rounded-full blur-3xl opacity-80 pointer-events-none ${isSparkleInView ? "animate-pulse" : ""}`}
             style={{
               background:
                 "radial-gradient(circle, rgba(0,242,152,0.7) 0%, rgba(56,189,248,0.5) 35%, rgba(192,132,252,0.3) 65%, transparent 85%)",
             }}
           />
 
-          {/* 8 Supernova Ray Beams */}
-          {BLAST_RAYS.map((deg, i) => (
+          {/* 8 Supernova Ray Beams (active only when in view) */}
+          {isSparkleInView && BLAST_RAYS.map((deg, i) => (
             <motion.div
               key={`ray-${i}`}
               animate={{
@@ -120,27 +122,31 @@ function TimelineEndSparkle({ isDark, spineScaleY }) {
             />
           ))}
 
-          {/* Concentric Expanding Shockwaves */}
-          <motion.div
-            animate={{ scale: [0.3, 3.5], opacity: [0.95, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
-            className="absolute w-16 h-16 rounded-full border-2 border-[#00f298] shadow-[0_0_20px_#00f298] pointer-events-none"
-          />
-          <motion.div
-            animate={{ scale: [0.3, 2.9], opacity: [0.85, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 0.55 }}
-            className="absolute w-16 h-16 rounded-full border-2 border-cyan-400 shadow-[0_0_16px_#38bdf8] pointer-events-none"
-          />
-          <motion.div
-            animate={{ scale: [0.3, 2.3], opacity: [0.75, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.1 }}
-            className="absolute w-16 h-16 rounded-full border border-purple-400 shadow-[0_0_14px_#c084fc] pointer-events-none"
-          />
-          <motion.div
-            animate={{ scale: [0.3, 1.7], opacity: [0.8, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.65 }}
-            className="absolute w-16 h-16 rounded-full border border-amber-400 shadow-[0_0_12px_#fbbf24] pointer-events-none"
-          />
+          {/* Concentric Expanding Shockwaves (active only when in view) */}
+          {isSparkleInView && (
+            <>
+              <motion.div
+                animate={{ scale: [0.3, 3.5], opacity: [0.95, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
+                className="absolute w-16 h-16 rounded-full border-2 border-[#00f298] shadow-[0_0_20px_#00f298] pointer-events-none"
+              />
+              <motion.div
+                animate={{ scale: [0.3, 2.9], opacity: [0.85, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 0.55 }}
+                className="absolute w-16 h-16 rounded-full border-2 border-cyan-400 shadow-[0_0_16px_#38bdf8] pointer-events-none"
+              />
+              <motion.div
+                animate={{ scale: [0.3, 2.3], opacity: [0.75, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.1 }}
+                className="absolute w-16 h-16 rounded-full border border-purple-400 shadow-[0_0_14px_#c084fc] pointer-events-none"
+              />
+              <motion.div
+                animate={{ scale: [0.3, 1.7], opacity: [0.8, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.65 }}
+                className="absolute w-16 h-16 rounded-full border border-amber-400 shadow-[0_0_12px_#fbbf24] pointer-events-none"
+              />
+            </>
+          )}
 
           {/* Interactive Blast Shockwave on Click */}
           {burstActive && (
@@ -152,8 +158,8 @@ function TimelineEndSparkle({ isDark, spineScaleY }) {
             />
           )}
 
-          {/* 360-Degree Radiating Blast Sparkle Particles */}
-          {BLAST_PARTICLES.map((p) => {
+          {/* 360-Degree Radiating Blast Sparkle Particles (active only when in view) */}
+          {isSparkleInView && BLAST_PARTICLES.map((p) => {
             const rad = (p.deg * Math.PI) / 180;
             const targetX = Math.round(Math.cos(rad) * p.dist);
             const targetY = Math.round(Math.sin(rad) * p.dist);
@@ -489,31 +495,31 @@ const OurStory = () => {
 
       <main className="relative w-full flex-1">
         {/* =================================================================== */}
-        {/* AMBIENT AURORA BACKGROUND MESH                                      */}
+        {/* AMBIENT AURORA BACKGROUND MESH (PURE RADIAL GRADIENTS)              */}
         {/* =================================================================== */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Top Emerald Brand Spotlight */}
           <div
-            className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full blur-[130px] opacity-65 dark:opacity-25"
+            className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full opacity-65 dark:opacity-25"
             style={{
               background:
-                "radial-gradient(circle, rgba(0,242,152,0.38) 0%, rgba(56,189,248,0.2) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(0,242,152,0.24) 0%, rgba(56,189,248,0.10) 45%, transparent 72%)",
             }}
           />
           {/* Middle Cyan Halo */}
           <div
-            className="absolute top-1/3 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-60 dark:opacity-20"
+            className="absolute top-1/3 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-60 dark:opacity-20"
             style={{
               background:
-                "radial-gradient(circle, rgba(56,189,248,0.35) 0%, rgba(14,165,233,0.18) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(14,165,233,0.10) 45%, transparent 72%)",
             }}
           />
           {/* Right Violet Flare */}
           <div
-            className="absolute top-2/3 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-60 dark:opacity-20"
+            className="absolute top-2/3 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-60 dark:opacity-20"
             style={{
               background:
-                "radial-gradient(circle, rgba(192,132,252,0.35) 0%, rgba(236,72,153,0.18) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(192,132,252,0.22) 0%, rgba(236,72,153,0.10) 45%, transparent 72%)",
             }}
           />
           {/* Subtle Grid Pattern Overlay */}

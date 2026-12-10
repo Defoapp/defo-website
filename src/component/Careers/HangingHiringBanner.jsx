@@ -189,7 +189,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
       {/* =================================================================== */}
       <div className="relative w-full flex flex-col items-center z-30 pointer-events-none">
         {/* Ceiling Brackets (attaching beam to ceiling) */}
-        <div className="w-64 sm:w-80 flex justify-between px-10 sm:px-14">
+        <div className="w-full max-w-[16rem] sm:max-w-[20rem] flex justify-between px-10 sm:px-14">
           <div className="w-4 h-3 bg-gradient-to-b from-slate-400 to-slate-600 dark:from-slate-700 dark:to-slate-900 border-x border-t border-slate-500 rounded-t-sm shadow-xs flex items-center justify-center">
             <span className="w-1.5 h-1.5 rounded-full bg-slate-800 dark:bg-black block" />
           </div>
@@ -199,7 +199,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
         </div>
 
         {/* Heavy-duty Horizontal Steel Rod */}
-        <div className="w-72 sm:w-88 h-3.5 rounded-full bg-gradient-to-r from-slate-400 via-slate-100 to-slate-400 dark:from-slate-800 dark:via-slate-600 dark:to-slate-800 border border-slate-300 dark:border-slate-700 shadow-lg relative flex justify-between px-10 sm:px-14 items-center">
+        <div className="w-full max-w-[18rem] sm:max-w-[22rem] h-3.5 rounded-full bg-gradient-to-r from-slate-400 via-slate-100 to-slate-400 dark:from-slate-800 dark:via-slate-600 dark:to-slate-800 border border-slate-300 dark:border-slate-700 shadow-lg relative flex justify-between px-10 sm:px-14 items-center">
           {/* Left End Metallic Flange Cap */}
           <div className="absolute -left-1 w-3 h-5 rounded-l-md bg-slate-500 dark:bg-slate-700 border border-slate-400" />
           {/* Right End Metallic Flange Cap */}
@@ -216,7 +216,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
         </div>
 
         {/* Welded Under-Rod Eyelet Brackets (Anchor points where chains permanently link) */}
-        <div className="w-64 sm:w-80 flex justify-between px-10 sm:px-14 -mt-1 relative z-20">
+        <div className="w-full max-w-[16rem] sm:max-w-[20rem] flex justify-between px-10 sm:px-14 -mt-1 relative z-20">
           {/* Left Eyelet Loop */}
           <div className="w-4 h-5 rounded-b-full border-2 border-t-0 border-slate-500 bg-slate-300 dark:bg-slate-700 flex items-end justify-center pb-0.5 shadow-sm">
             <div className="w-2 h-2 rounded-full bg-slate-800 dark:bg-black" />
@@ -241,7 +241,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Dual Steel Chains Row (Locked directly to the eyelets above) */}
-        <div className="w-64 sm:w-80 flex justify-between px-10 sm:px-14 -mt-1">
+        <div className="w-full max-w-[16rem] sm:max-w-[20rem] flex justify-between px-10 sm:px-14 -mt-1">
           <ChainStrand chainId="left" isDark={isDark} count={4} />
           <ChainStrand chainId="right" isDark={isDark} count={4} />
         </div>

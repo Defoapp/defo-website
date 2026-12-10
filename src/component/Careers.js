@@ -27,30 +27,30 @@ const Careers = () => {
       <Navbar />
 
       <main className="relative w-full flex-1 overflow-hidden">
-        {/* AMBIENT AURORA BACKGROUND MESH */}
+        {/* AMBIENT AURORA BACKGROUND MESH (PURE RADIAL GRADIENTS) */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Top Center Emerald Brand Glow */}
           <div
-            className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full blur-[130px] opacity-65 dark:opacity-30"
+            className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full opacity-65 dark:opacity-30"
             style={{
               background:
-                "radial-gradient(circle, rgba(0,242,152,0.3) 0%, rgba(56,189,248,0.15) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(0,242,152,0.22) 0%, rgba(56,189,248,0.10) 45%, transparent 72%)",
             }}
           />
           {/* Left Side Violet Flare */}
           <div
-            className="absolute top-1/3 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-50 dark:opacity-20"
+            className="absolute top-1/3 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-50 dark:opacity-20"
             style={{
               background:
-                "radial-gradient(circle, rgba(192,132,252,0.3) 0%, rgba(236,72,153,0.15) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(192,132,252,0.20) 0%, rgba(236,72,153,0.09) 45%, transparent 72%)",
             }}
           />
           {/* Right Side Sky Cyan Flare */}
           <div
-            className="absolute top-1/2 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-50 dark:opacity-20"
+            className="absolute top-1/2 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-50 dark:opacity-20"
             style={{
               background:
-                "radial-gradient(circle, rgba(56,189,248,0.3) 0%, rgba(14,165,233,0.15) 50%, transparent 75%)",
+                "radial-gradient(circle, rgba(56,189,248,0.20) 0%, rgba(14,165,233,0.09) 45%, transparent 72%)",
             }}
           />
         </div>

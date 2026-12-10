@@ -1,28 +1,39 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import CuteCursorParticles from './CuteCursorParticles';
 
 /**
  * AmbientDecorations
- * Lightweight, colorful, cute floating ambient design elements (sparkle stars ✨, glowing bubbles 🫧, 
- * hearts ♡, subtle plus crosses, and bokeh fireflies).
- * Combined with an interactive CuteCursorParticles canvas for mouse tracking, dynamic trail,
- * and cursor repulsion.
- * Strictly rendered in the background layer (z-0) with ZERO backdrop-blur, so they
- * never shade, blur, or obscure any icons or content.
- *
- * @param {'funnel' | 'showcase' | 'categories' | 'hero' | 'about' | 'learn' | 'topics'} variant - Layout preset for the section
- * @param {string} className - Optional container styling
+ * Lightweight floating ambient design elements + offscreen-paused particle canvas.
  */
 export default function AmbientDecorations({ variant = 'funnel', className = '' }) {
   const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
 
-  // Smooth mouse-tracking parallax with spring damping via CSS variables (desktop only)
+  // Pause CSS keyframe animations automatically when scrolled out of viewport
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  // Smooth mouse-tracking parallax with cached bounding rect (desktop only)
   useEffect(() => {
     const isCoarsePointer =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(pointer: coarse)').matches;
-    if (isCoarsePointer) return;
+    if (isCoarsePointer || !isVisible) return;
 
     const container = containerRef.current;
     if (!container) return;
@@ -36,12 +47,17 @@ export default function AmbientDecorations({ variant = 'funnel', className = '' 
     let currentY = 0;
     let animId = null;
     let isTracking = false;
+    let cachedRect = null;
+
+    const handleMouseEnter = () => {
+      cachedRect = parent.getBoundingClientRect();
+    };
 
     const handleMouseMove = (e) => {
-      const rect = parent.getBoundingClientRect();
-      // Normalize mouse position from -1 to +1
-      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!cachedRect) cachedRect = parent.getBoundingClientRect();
+      if (!cachedRect.width || !cachedRect.height) return;
+      targetX = ((e.clientX - cachedRect.left) / cachedRect.width - 0.5) * 2;
+      targetY = ((e.clientY - cachedRect.top) / cachedRect.height - 0.5) * 2;
 
       if (!isTracking) {
         isTracking = true;
@@ -50,19 +66,22 @@ export default function AmbientDecorations({ variant = 'funnel', className = '' 
     };
 
     const handleMouseLeave = () => {
+      cachedRect = null;
       targetX = 0;
       targetY = 0;
     };
 
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
     const render = () => {
-      // Smooth interpolation (lerp factor 0.08)
       currentX += (targetX - currentX) * 0.08;
       currentY += (targetY - currentY) * 0.08;
 
       container.style.setProperty('--mouse-x', currentX.toFixed(4));
       container.style.setProperty('--mouse-y', currentY.toFixed(4));
 
-      // Stop loop when close to target to save battery/GPU
       if (
         Math.abs(targetX - currentX) > 0.001 ||
         Math.abs(targetY - currentY) > 0.001 ||
@@ -75,97 +94,35 @@ export default function AmbientDecorations({ variant = 'funnel', className = '' 
       }
     };
 
+    parent.addEventListener('mouseenter', handleMouseEnter, { passive: true });
     parent.addEventListener('mousemove', handleMouseMove, { passive: true });
     parent.addEventListener('mouseleave', handleMouseLeave, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
 
     return () => {
+      parent.removeEventListener('mouseenter', handleMouseEnter);
       parent.removeEventListener('mousemove', handleMouseMove);
       parent.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('scroll', invalidateRect);
+      window.removeEventListener('resize', invalidateRect);
       if (animId) cancelAnimationFrame(animId);
     };
-  }, []);
+  }, [isVisible]);
 
   return (
     <div
       ref={containerRef}
-      className={`absolute inset-0 pointer-events-none overflow-hidden select-none z-0 ${className}`}
+      className={`absolute inset-0 pointer-events-none overflow-hidden select-none z-0 ${
+        isVisible ? '' : 'ambient-paused'
+      } ${className}`}
       style={{
         '--mouse-x': 0,
         '--mouse-y': 0,
       }}
     >
-      {/* Interactive Cursor Particle Canvas (Swirling, Moving, Fairy Dust Trail & Burst) */}
+      {/* Interactive Cursor Particle Canvas */}
       <CuteCursorParticles variant={variant} density="high" />
-
-      <style>{`
-        /* ========================================================== */
-        /* CRISP, DELICATE FLOATING & TWINKLING KEYFRAMES (NO BLURS)  */
-        /* ========================================================== */
-        @keyframes ambientSparkleTwinkle {
-          0%, 100% {
-            transform: scale(0.7) rotate(0deg);
-            opacity: 0.35;
-          }
-          50% {
-            transform: scale(1.2) rotate(180deg);
-            opacity: 0.95;
-          }
-        }
-
-        @keyframes ambientFloatBokeh {
-          0% {
-            transform: translate3d(0, 0, 0) scale(0.85);
-            opacity: 0.35;
-          }
-          50% {
-            transform: translate3d(5px, -14px, 0) scale(1.15);
-            opacity: 0.85;
-          }
-          100% {
-            transform: translate3d(-4px, -26px, 0) scale(0.8);
-            opacity: 0.25;
-          }
-        }
-
-        @keyframes ambientPulseGlow {
-          0%, 100% {
-            transform: scale(0.88);
-            opacity: 0.35;
-          }
-          50% {
-            transform: scale(1.15);
-            opacity: 0.85;
-          }
-        }
-
-        @keyframes cuteBubbleFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-          33% {
-            transform: translate3d(4px, -8px, 0) scale(1.08);
-          }
-          66% {
-            transform: translate3d(-3px, -15px, 0) scale(0.95);
-          }
-        }
-
-        @keyframes cuteHeartFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) rotate(-4deg) scale(0.9);
-            opacity: 0.45;
-          }
-          50% {
-            transform: translate3d(3px, -12px, 0) rotate(5deg) scale(1.12);
-            opacity: 0.85;
-          }
-        }
-
-        .ambient-item {
-          will-change: transform;
-          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-      `}</style>
 
       {/* ============================================================== */}
       {/* SECTION PRESET 1: FUNNEL SECTION                               */}

@@ -1,145 +1,140 @@
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "../Navbar/image/Logo.png";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import logo from "./image/Logo.png";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "../../context/ThemeContext";
 
 export const navLinks = [
-  {
-    id: "1",
-    title: "Home",
-    path: "/",
-  },
-  {
-    id: "2",
-    title: "Our Story",
-    path: "/OurStory",
-  },
-  {
-    id: "3",
-    title: "About",
-    path: "/about",
-  },
-  {
-    id: "4",
-    title: "Our Team",
-    path: "/OurTeams",
-  },
-  {
-    id: "5",
-    title: "Careers",
-    path: "/careers",
-  },
+  { id: "1", title: "Home", path: "/" },
+  { id: "2", title: "Our Story", path: "/OurStory" },
+  { id: "3", title: "About", path: "/about" },
+  { id: "4", title: "Our Team", path: "/OurTeams" },
+  { id: "5", title: "Careers", path: "/careers" },
 ];
 
 const dropdownVariants = {
   hidden: {
     opacity: 0,
-    scale: 0.82,
-    rotateX: -24,
-    rotateY: 12,
-    y: -20,
-    transformPerspective: 1000,
-    transition: {
-      duration: 0.2,
-      ease: "easeIn",
-    },
+    scale: 0.92,
+    y: -12,
+    transition: { duration: 0.16, ease: "easeIn" },
   },
   visible: {
     opacity: 1,
     scale: 1,
-    rotateX: 0,
-    rotateY: 0,
     y: 0,
-    transformPerspective: 1000,
     transition: {
       type: "spring",
-      stiffness: 360,
-      damping: 24,
-      mass: 0.8,
-      staggerChildren: 0.04,
-      delayChildren: 0.06,
+      stiffness: 380,
+      damping: 26,
+      staggerChildren: 0.03,
+      delayChildren: 0.03,
     },
   },
   exit: {
     opacity: 0,
-    scale: 0.85,
-    rotateX: -18,
-    rotateY: 10,
-    y: -15,
-    transformPerspective: 1000,
-    transition: {
-      duration: 0.18,
-      ease: "easeInOut",
-    },
+    scale: 0.94,
+    y: -10,
+    transition: { duration: 0.14, ease: "easeInOut" },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: -8, rotateX: -10, transformPerspective: 600 },
+  hidden: { opacity: 0, y: -6 },
   visible: {
     opacity: 1,
     y: 0,
-    rotateX: 0,
-    transformPerspective: 600,
-    transition: { type: "spring", stiffness: 420, damping: 26 },
+    transition: { type: "spring", stiffness: 420, damping: 28 },
   },
-  exit: { opacity: 0, y: -4, transition: { duration: 0.12 } },
+  exit: { opacity: 0, y: -4, transition: { duration: 0.1 } },
 };
 
 const Navbar = () => {
   const { isDark } = useTheme();
-  const [active, setActive] = useState("Home");
+  const { pathname } = useLocation();
   const [toggle, setToggle] = useState(false);
+
+  // Close mobile drawer automatically on route change or Escape key
+  useEffect(() => {
+    setToggle(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!toggle) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setToggle(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [toggle]);
+
+  const isActiveRoute = (path) => {
+    if (path === "/") return pathname === "/";
+    return pathname.toLowerCase() === path.toLowerCase();
+  };
+
+  const handleLinkClick = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setToggle(false);
+  };
 
   return (
     <nav
-      className={`sticky top-0 w-full flex h-16 justify-between items-center z-50 transition-colors duration-300 ${
+      className={`sticky top-0 w-full flex h-16 px-3 sm:px-5 lg:px-8 justify-between items-center z-50 transition-colors duration-300 ${
         isDark
-          ? "bg-black text-white border-b border-white/10"
-          : "bg-white text-slate-800 border-b border-slate-200/90 shadow-sm"
+          ? "bg-black/95 backdrop-blur-md text-white border-b border-white/10"
+          : "bg-white/95 backdrop-blur-md text-slate-800 border-b border-slate-200/90 shadow-sm"
       }`}
     >
       {/* Logo */}
-      <Link to="/" className="title relative z-50">
-        <img className="ml-4 w-15 h-7" src={logo} alt="logo" />
+      <Link to="/" onClick={handleLinkClick} className="flex items-center relative z-50 shrink-0">
+        <img className="w-auto h-7" src={logo} alt="Defo logo" />
       </Link>
 
       {/* Desktop Navigation */}
-      <ul className="list-none sm:flex lg:flex hidden ml-5 justify-center items-center flex-1">
-        {navLinks.map((nav, index) => (
-          <li
-            key={nav.id}
-            className={`font-poppins list-none no-underline font-normal cursor-pointer text-[16px] py-1 px-4 rounded-md transition-all duration-200 ${
-              isDark
-                ? "text-white hover:bg-white hover:text-black"
-                : "text-slate-700 hover:bg-slate-100 hover:text-black"
-            } ${active === nav.title ? "font-semibold" : ""} ${index === navLinks.length - 1 ? "mr-0" : "mr-6"}`}
-            onClick={() => setActive(nav.title)}
-          >
-            <Link to={nav.path}>{nav.title}</Link>
-          </li>
-        ))}
+      <ul className="list-none sm:flex hidden justify-center items-center flex-1 gap-x-1 md:gap-x-2 lg:gap-x-4">
+        {navLinks.map((nav) => {
+          const active = isActiveRoute(nav.path);
+          return (
+            <li key={nav.id} className="list-none">
+              <Link
+                to={nav.path}
+                onClick={handleLinkClick}
+                className={`font-poppins no-underline cursor-pointer text-xs md:text-sm lg:text-[15px] py-1.5 px-2.5 md:px-3.5 rounded-lg whitespace-nowrap transition-colors duration-200 block ${
+                  active
+                    ? isDark
+                      ? "font-semibold bg-white/15 text-[#00f298]"
+                      : "font-semibold bg-emerald-50 text-emerald-700"
+                    : isDark
+                    ? "font-normal text-white hover:bg-white hover:text-black"
+                    : "font-normal text-slate-700 hover:bg-slate-100 hover:text-black"
+                }`}
+              >
+                {nav.title}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       {/* Desktop Actions */}
-      <div className="hidden sm:flex items-center gap-3 mr-4 lg:mr-8">
+      <div className="hidden sm:flex items-center gap-2 md:gap-3 shrink-0">
         <ThemeToggle />
-        <a href="https://creator.yesdefo.com/" target="_blank" rel="noreferrer">
-          <div className="px-3 md:px-4 py-1.5 text-xs md:text-sm lg:text-base rounded-xl no-underline bg-green-500 font-medium text-white shadow-xl transition-all duration-300 hover:bg-white hover:text-green-500 cursor-pointer whitespace-nowrap">
+        <a href="https://creator.yesdefo.com/" target="_blank" rel="noreferrer" className="shrink-0">
+          <div className="px-3 md:px-4 py-1.5 text-xs md:text-sm lg:text-base rounded-xl no-underline bg-green-500 font-medium text-white shadow-lg transition-all duration-200 hover:bg-white hover:text-green-600 cursor-pointer whitespace-nowrap">
             <span>Join Creator</span>
           </div>
         </a>
       </div>
 
       {/* Mobile Navigation */}
-      <div className="sm:hidden mr-3 sm:mr-4 flex flex-1 justify-end items-center">
-        {/* Hamburger / Close Button (100% visible across all mobile widths) */}
+      <div className="sm:hidden flex flex-1 justify-end items-center">
         <button
           type="button"
           aria-label={toggle ? "Close menu" : "Open menu"}
-          onClick={() => setToggle(!toggle)}
+          aria-expanded={toggle}
+          onClick={() => setToggle((prev) => !prev)}
           className={`relative z-50 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer focus:outline-none ${
             toggle
               ? isDark
@@ -151,9 +146,8 @@ const Navbar = () => {
           }`}
         >
           {toggle ? (
-            /* Close 'X' Icon */
             <svg
-              className="w-6 h-6 stroke-current transition-transform duration-300"
+              className="w-6 h-6 stroke-current"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -165,9 +159,8 @@ const Navbar = () => {
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           ) : (
-            /* 3-Bar Hamburger Icon */
             <svg
-              className="w-6 h-6 stroke-current transition-transform duration-300"
+              className="w-6 h-6 stroke-current"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -182,56 +175,54 @@ const Navbar = () => {
           )}
         </button>
 
-        {/* 3D Animated Dropdown and Backdrop */}
         <AnimatePresence>
           {toggle && (
             <>
-              {/* Backdrop overlay when mobile menu is open (anchored below top navbar at top-16) */}
               <motion.div
                 key="mobile-backdrop"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
-                className="fixed top-16 inset-x-0 bottom-0 z-40 bg-black/40 backdrop-blur-[2px] sm:hidden"
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="fixed top-16 inset-x-0 bottom-0 z-40 bg-black/40 sm:hidden"
                 onClick={() => setToggle(false)}
               />
 
-              {/* 3D Perspective Flip Dropdown Menu */}
               <motion.div
                 key="mobile-dropdown"
                 variants={dropdownVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                style={{
-                  transformOrigin: "top right",
-                  transformStyle: "preserve-3d",
-                }}
-                className={`fixed z-50 p-6 top-[72px] right-3 sm:right-4 w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl sidebar shadow-2xl flex flex-col ${
+                style={{ transformOrigin: "top right" }}
+                className={`fixed z-50 p-6 top-[72px] right-3 w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl sidebar shadow-2xl flex flex-col ${
                   isDark
                     ? "bg-slate-950 text-white border border-white/10 shadow-black/80"
                     : "bg-white text-slate-900 border border-slate-200/90 shadow-slate-300/60"
                 }`}
               >
                 <motion.ul className="list-none text-center flex flex-1 flex-col">
-                  {navLinks.map((nav, index) => (
-                    <motion.li
-                      key={nav.id}
-                      variants={itemVariants}
-                      className={`font-poppins list-none text-center no-underline font-medium mx-4 cursor-pointer text-[16px] ${
-                        isDark ? "text-white hover:text-cyan-400" : "text-slate-800 hover:text-emerald-600"
-                      } ${index === navLinks.length - 1 ? "mb-0" : "mb-4"}`}
-                      onClick={() => {
-                        setActive(nav.title);
-                        setToggle(false);
-                      }}
-                    >
-                      <Link to={nav.path}>{nav.title}</Link>
-                    </motion.li>
-                  ))}
+                  {navLinks.map((nav, index) => {
+                    const active = isActiveRoute(nav.path);
+                    return (
+                      <motion.li
+                        key={nav.id}
+                        variants={itemVariants}
+                        className={`font-poppins list-none text-center no-underline mx-4 cursor-pointer text-[16px] ${
+                          active
+                            ? "font-bold text-[#00f298]"
+                            : isDark
+                            ? "font-medium text-white hover:text-cyan-400"
+                            : "font-medium text-slate-800 hover:text-emerald-600"
+                        } ${index === navLinks.length - 1 ? "mb-0" : "mb-4"}`}
+                      >
+                        <Link to={nav.path} onClick={handleLinkClick} className="block py-0.5">
+                          {nav.title}
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
 
-                  {/* Mobile Theme Selector (Dark, Bright, Auto) */}
                   <motion.li variants={itemVariants} className="list-none">
                     <ThemeToggle isMobile={true} />
                   </motion.li>

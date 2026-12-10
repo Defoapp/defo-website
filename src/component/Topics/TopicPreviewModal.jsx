@@ -1,8 +1,17 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useTheme } from "../../context/ThemeContext";
 
 const TopicPreviewModal = ({ topic, subtopic, onClose, onSelectNext }) => {
   const { isDark } = useTheme();
+
+  useEffect(() => {
+    if (!subtopic || !topic) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [topic, subtopic, onClose]);
 
   if (!subtopic || !topic) return null;
 

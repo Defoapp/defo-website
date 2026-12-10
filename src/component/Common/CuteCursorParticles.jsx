@@ -3,16 +3,8 @@ import React, { useEffect, useRef } from 'react';
 /**
  * CuteCursorParticles
  * Lightweight, battery-friendly ambient background particle canvas.
- * Renders cute floating background particles (sparkle stars ✨, glass bubbles 🫧,
- * cute hearts ♡, rings ৹, crosses ✦, and fairy bokeh dots).
- * 
- * Mobile & Battery Optimizations:
- * - Detects touch / coarse pointers and mobile viewports (<768px).
- * - Caps DPR to 1 on mobile (slashing GPU fill-rate by up to 80%).
- * - Reduces mobile particle count to 8-12 gentle floating particles.
- * - Throttles render loop to 30 FPS on mobile, maintaining smooth 60 FPS scrolling.
- * - Bypasses mousemove/mouseleave listeners on coarse touch devices.
- * - Respects prefers-reduced-motion for zero CPU usage when requested.
+ * Pauses its rAF loop completely when off-screen or when the tab is hidden,
+ * avoids per-frame gradient allocations, and caps DPR/particle counts for smooth 60 FPS scrolling.
  */
 
 const PASTEL_PALETTE = [
@@ -45,7 +37,6 @@ export default function CuteCursorParticles({
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    // Viewport & device detection
     const isCoarsePointer =
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -55,48 +46,74 @@ export default function CuteCursorParticles({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let width = (canvas.width = container.clientWidth || window.innerWidth);
-    let height = (canvas.height = container.clientHeight || 800);
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || 800;
     const isMobileDevice = isCoarsePointer || width < 768;
+    let dpr = isMobileDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
-    // Cap DPR to 1 on mobile to prevent massive GPU fill-rate overhead
-    let dpr = isMobileDevice ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-
-    // Parallax smoothed offset
-    const parallax = {
-      targetX: 0,
-      targetY: 0,
-      currentX: 0,
-      currentY: 0,
-    };
-
-    // Ambient background particles pool
+    const parallax = { targetX: 0, targetY: 0, currentX: 0, currentY: 0 };
     const bgParticles = [];
     let animId = null;
-    let isVisible = true;
+    let resizeRafId = null;
+    let startTimer = null;
+    let isVisible = false;
+    let isPageVisible = typeof document !== 'undefined' ? !document.hidden : true;
     let lastFrameTime = 0;
-    // 30 FPS target on mobile devices to save battery; 60 FPS on desktop
-    const minFrameInterval = isMobileDevice ? 1000 / 30 : 1000 / 60;
+    const minFrameInterval = isMobileDevice ? 1000 / 30 : 1000 / 45;
 
-    // Resize handler
     let lastWidth = width;
     let lastHeight = height;
+
+    const getBaseCount = () => {
+      const screens = Math.max(1, Math.ceil(height / 900));
+      if (isMobileDevice) {
+        const perScreen = density === 'high' ? 6 : 4;
+        return Math.min(16, perScreen * screens);
+      }
+      const perScreen = density === 'high' ? (width < 1024 ? 12 : 16) : (width < 1024 ? 10 : 12);
+      return Math.min(48, perScreen * screens);
+    };
+
+    const initBgParticles = () => {
+      bgParticles.length = 0;
+      const baseCount = getBaseCount();
+      for (let i = 0; i < baseCount; i++) {
+        const type = SHAPE_TYPES[Math.floor(Math.random() * SHAPE_TYPES.length)];
+        const color = PASTEL_PALETTE[Math.floor(Math.random() * PASTEL_PALETTE.length)];
+        const depth = 0.3 + Math.random() * 0.7;
+
+        bgParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          driftX: (Math.random() - 0.5) * 0.35,
+          driftY: (Math.random() - 0.5) * 0.3 - 0.12,
+          size: type === 'bubble' ? 5 + Math.random() * 5 : 6 + Math.random() * 6,
+          type,
+          color,
+          depth,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.015,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.018 + Math.random() * 0.02,
+          baseAlpha: 0.45 + Math.random() * 0.4,
+        });
+      }
+    };
+
     const updateSize = () => {
       if (!container) return;
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || 800;
       const currentIsMobile = isCoarsePointer || width < 768;
-      dpr = currentIsMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = currentIsMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.scale(dpr, dpr);
-
-      // Re-populate particles if container height/width meaningfully changed (e.g., dynamic page load)
-      if (Math.abs(width - lastWidth) > 80 || Math.abs(height - lastHeight) > 200) {
+      if (Math.abs(width - lastWidth) > 80 || Math.abs(height - lastHeight) > 200 || bgParticles.length === 0) {
         lastWidth = width;
         lastHeight = height;
         initBgParticles();
@@ -105,63 +122,19 @@ export default function CuteCursorParticles({
 
     updateSize();
 
-    // Determine particle count based on density, height, and device capability
-    // Multi-screen tall pages (About, Learn, Topics) scale proportionally so all sections have sparkles
-    const getBaseCount = () => {
-      const screens = Math.max(1, Math.ceil(height / 850));
-      if (isMobileDevice) {
-        const perScreen = density === 'high' ? 8 : 6;
-        return Math.min(26, perScreen * screens);
-      }
-      const perScreen = density === 'high' ? (width < 1024 ? 20 : 26) : (width < 1024 ? 16 : 20);
-      return Math.min(110, perScreen * screens);
-    };
-
-    // Initialize floating ambient background particles
-    const initBgParticles = () => {
-      bgParticles.length = 0;
-      const baseCount = getBaseCount();
-      for (let i = 0; i < baseCount; i++) {
-        const type = SHAPE_TYPES[Math.floor(Math.random() * SHAPE_TYPES.length)];
-        const color = PASTEL_PALETTE[Math.floor(Math.random() * PASTEL_PALETTE.length)];
-        const depth = 0.3 + Math.random() * 0.7; // Depth for gentle parallax
-
-        bgParticles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: 0,
-          vy: 0,
-          driftX: (Math.random() - 0.5) * 0.35,
-          driftY: (Math.random() - 0.5) * 0.3 - 0.12, // Gentle natural float
-          size: type === 'bubble' ? 5 + Math.random() * 6 : 6 + Math.random() * 7,
-          type,
-          color,
-          depth,
-          rotation: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.015,
-          twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.018 + Math.random() * 0.02,
-          baseAlpha: 0.45 + Math.random() * 0.45,
-        });
-      }
-    };
-
-    initBgParticles();
-
-    // Mouse movement handler solely for subtle ambient parallax (desktop only)
+    let rectCache = null;
     const handleMouseMove = (e) => {
-      if (isCoarsePointer) return;
-      const rect = canvas.getBoundingClientRect();
-      const currentX = e.clientX - rect.left;
-      const currentY = e.clientY - rect.top;
+      if (isCoarsePointer || !isVisible) return;
+      if (!rectCache) rectCache = canvas.getBoundingClientRect();
+      const currentX = e.clientX - rectCache.left;
+      const currentY = e.clientY - rectCache.top;
 
-      const isInside =
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom;
-
-      if (isInside) {
+      if (
+        e.clientX >= rectCache.left &&
+        e.clientX <= rectCache.right &&
+        e.clientY >= rectCache.top &&
+        e.clientY <= rectCache.bottom
+      ) {
         parallax.targetX = ((currentX / width) - 0.5) * 2;
         parallax.targetY = ((currentY / height) - 0.5) * 2;
       } else {
@@ -171,13 +144,15 @@ export default function CuteCursorParticles({
     };
 
     const handleMouseLeave = () => {
+      rectCache = null;
       parallax.targetX = 0;
       parallax.targetY = 0;
     };
 
-    // -------------------------------------------------------------
-    // SHAPE DRAWING METHODS
-    // -------------------------------------------------------------
+    const invalidateRect = () => {
+      rectCache = null;
+    };
+
     const drawStar = (x, y, size, rotation, color, alpha) => {
       ctx.save();
       ctx.translate(x, y);
@@ -197,7 +172,6 @@ export default function CuteCursorParticles({
       ctx.closePath();
       ctx.fill();
 
-      // Sparkling bright white core
       ctx.fillStyle = '#ffffff';
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.9));
       ctx.beginPath();
@@ -210,19 +184,14 @@ export default function CuteCursorParticles({
       ctx.save();
       ctx.translate(x, y);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.85));
-
-      // Soft luminous bubble body
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
-
-      // Delicate bright rim
       ctx.lineWidth = 1;
       ctx.strokeStyle = color;
       ctx.stroke();
 
-      // Cute white curved highlight reflection on upper-left
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.beginPath();
       ctx.arc(-radius * 0.35, -radius * 0.35, Math.max(1, radius * 0.28), 0, Math.PI * 2);
@@ -242,13 +211,6 @@ export default function CuteCursorParticles({
       ctx.bezierCurveTo(-s * 0.8, -s * 0.5, -s * 1.4, s * 0.4, 0, s * 1.3);
       ctx.bezierCurveTo(s * 1.4, s * 0.4, s * 0.8, -s * 0.5, 0, s * 0.4);
       ctx.closePath();
-      ctx.fill();
-
-      // Tiny white shine
-      ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.6));
-      ctx.beginPath();
-      ctx.arc(-s * 0.25, 0, s * 0.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
@@ -280,17 +242,26 @@ export default function CuteCursorParticles({
       ctx.restore();
     };
 
+    // Fast allocation-free bokeh dot
     const drawDot = (x, y, radius, color, alpha) => {
+      const clampedAlpha = Math.max(0, Math.min(1, alpha));
       ctx.save();
       ctx.translate(x, y);
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 2.2);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.35, color);
-      grad.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = clampedAlpha * 0.3;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = clampedAlpha * 0.75;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = clampedAlpha * 0.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.45, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
@@ -319,16 +290,22 @@ export default function CuteCursorParticles({
       }
     };
 
-    // -------------------------------------------------------------
-    // MAIN ANIMATION LOOP
-    // -------------------------------------------------------------
-    const render = (timestamp = 0) => {
-      if (!isVisible) {
-        animId = requestAnimationFrame(render);
-        return;
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
       }
+    };
 
-      // Frame throttle on mobile to protect battery and sustain 60 FPS scrolling
+    const startLoop = () => {
+      if (animId || !isVisible || !isPageVisible) return;
+      animId = requestAnimationFrame(render);
+    };
+
+    const render = (timestamp = 0) => {
+      animId = null;
+      if (!isVisible || !isPageVisible) return;
+
       if (timestamp - lastFrameTime < minFrameInterval) {
         animId = requestAnimationFrame(render);
         return;
@@ -337,76 +314,100 @@ export default function CuteCursorParticles({
 
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth parallax lerp (desktop only)
       if (!isCoarsePointer) {
         parallax.currentX += (parallax.targetX - parallax.currentX) * 0.05;
         parallax.currentY += (parallax.targetY - parallax.currentY) * 0.05;
       }
 
-      // UPDATE & RENDER BACKGROUND AMBIENT PARTICLES
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-
-        // Natural peaceful floating drift
         p.x += p.driftX;
         p.y += p.driftY;
         p.rotation += p.rotSpeed;
         p.twinklePhase += p.twinkleSpeed;
 
-        // Screen wrap-around with safety margin
         const pad = 30;
         if (p.x < -pad) p.x = width + pad;
         if (p.x > width + pad) p.x = -pad;
         if (p.y < -pad) p.y = height + pad;
         if (p.y > height + pad) p.y = -pad;
 
-        // Subtle camera parallax offset
         const renderX = p.x + parallax.currentX * p.depth * 18;
         const renderY = p.y + parallax.currentY * p.depth * 14;
-
-        // Twinkling pulse
         const twinkle = 0.45 + 0.55 * (Math.sin(p.twinklePhase) * 0.5 + 0.5);
         const alpha = p.baseAlpha * twinkle;
 
         drawShape(p.type, renderX, renderY, p.size, p.rotation, p.color, alpha);
       }
 
-      // Stop loop if user prefers reduced motion (render single calm frame)
-      if (!isReducedMotion) {
+      if (!isReducedMotion && isVisible && isPageVisible) {
         animId = requestAnimationFrame(render);
       }
     };
 
-    // ResizeObserver to handle layout and window changes seamlessly
     const resizeObserver = new ResizeObserver(() => {
-      updateSize();
+      rectCache = null;
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        updateSize();
+      });
     });
     resizeObserver.observe(container);
 
-    // IntersectionObserver to pause rendering when section is scrolled out of viewport
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-        });
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        rectCache = null;
+        if (isVisible && isPageVisible) {
+          if (isReducedMotion) {
+            render(performance.now());
+          } else {
+            startLoop();
+          }
+        } else {
+          stopLoop();
+        }
       },
-      { threshold: 0.05 }
+      { threshold: 0.01 }
     );
     intersectionObserver.observe(container);
 
-    // Event listener for gentle ambient parallax (desktop only)
+    const handleVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible && isVisible && !isReducedMotion) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     if (!isCoarsePointer) {
       window.addEventListener('mousemove', handleMouseMove, { passive: true });
       window.addEventListener('mouseleave', handleMouseLeave, { passive: true });
+      window.addEventListener('scroll', invalidateRect, { passive: true });
     }
 
-    animId = requestAnimationFrame(render);
+    // Defer initial check slightly so initial hydration stays snappy
+    startTimer = setTimeout(() => {
+      if (isVisible && isPageVisible) {
+        if (isReducedMotion) render(performance.now());
+        else startLoop();
+      }
+    }, 120);
 
     return () => {
-      if (animId) cancelAnimationFrame(animId);
+      clearTimeout(startTimer);
+      stopLoop();
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (!isCoarsePointer) {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('mouseleave', handleMouseLeave);
+        window.removeEventListener('scroll', invalidateRect);
       }
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

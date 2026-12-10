@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { price as staticPrices } from "../constants/map";
-import Navbar from "../component/Navbar/mainNavbar";
+import Navbar from "./Navbar/Navbar";
 import HeroSection from "./Hero/HeroSection";
 import AppFunnelSection from "./AppFunnel/AppFunnelSection";
 import RotatingShowcase from "./Showcase/RotatingShowcase";
@@ -69,27 +69,27 @@ function Home() {
           id="showcase-section"
           className="relative z-10 w-full showcase-section-bg flex flex-col items-center justify-center pt-16 sm:pt-20 pb-16 px-3 sm:px-6 overflow-hidden transition-colors duration-500"
         >
-          {/* Ambient Colorful Light Aurora Blobs behind 3D rotating stage */}
+          {/* Ambient Colorful Light Aurora Blobs behind 3D rotating stage (pure radial gradients — zero blur pass) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             {/* Center-Top Emerald Spotlight behind active phone */}
             <div 
-              className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] sm:w-[750px] h-[400px] sm:h-[550px] rounded-full blur-[110px] sm:blur-[140px] opacity-75 dark:opacity-30"
-              style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.45) 0%, rgba(52,211,153,0.22) 50%, transparent 75%)' }}
+              className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] sm:w-[750px] h-[400px] sm:h-[550px] rounded-full opacity-75 dark:opacity-30"
+              style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.28) 0%, rgba(52,211,153,0.12) 45%, transparent 72%)' }}
             />
             {/* Left Stage Cyan / Azure Aura */}
             <div 
-              className="absolute top-1/3 -left-16 sm:left-[5%] w-[420px] sm:w-[600px] h-[420px] sm:h-[550px] rounded-full blur-[100px] sm:blur-[130px] opacity-70 dark:opacity-35"
-              style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.45) 0%, rgba(14,165,233,0.2) 50%, transparent 75%)' }}
+              className="absolute top-1/3 -left-16 sm:left-[5%] w-[420px] sm:w-[600px] h-[420px] sm:h-[550px] rounded-full opacity-70 dark:opacity-35"
+              style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(14,165,233,0.12) 45%, transparent 72%)' }}
             />
             {/* Right Stage Violet / Magenta Aura */}
             <div 
-              className="absolute top-1/3 -right-16 sm:right-[5%] w-[420px] sm:w-[600px] h-[420px] sm:h-[550px] rounded-full blur-[100px] sm:blur-[130px] opacity-70 dark:opacity-35"
-              style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.45) 0%, rgba(236,72,153,0.2) 50%, transparent 75%)' }}
+              className="absolute top-1/3 -right-16 sm:right-[5%] w-[420px] sm:w-[600px] h-[420px] sm:h-[550px] rounded-full opacity-70 dark:opacity-35"
+              style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.28) 0%, rgba(236,72,153,0.12) 45%, transparent 72%)' }}
             />
             {/* Floor Stage Pedestal Glow under phones */}
             <div 
-              className="absolute bottom-16 left-1/2 -translate-x-1/2 w-[520px] sm:w-[750px] h-[320px] sm:h-[400px] rounded-full blur-[90px] sm:blur-[120px] opacity-60 dark:opacity-25"
-              style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.35) 0%, rgba(52,211,153,0.2) 50%, transparent 75%)' }}
+              className="absolute bottom-16 left-1/2 -translate-x-1/2 w-[520px] sm:w-[750px] h-[320px] sm:h-[400px] rounded-full opacity-60 dark:opacity-25"
+              style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.22) 0%, rgba(52,211,153,0.12) 45%, transparent 72%)' }}
             />
             {/* Delicate Modern Mesh Dots Grid Overlay */}
             <div 
@@ -167,11 +167,13 @@ function Home() {
                   alt="Google Play Store badge"
                 />
               </a>
-              <img
-                className="w-36 xs:w-40 sm:w-44 transition-all hover:scale-95"
-                src={appstore}
-                alt="Apple App Store badge"
-              />
+              <a href="https://apple.com/app-store" target="_blank" rel="noreferrer">
+                <img
+                  className="w-36 xs:w-40 sm:w-44 transition-transform hover:scale-95"
+                  src={appstore}
+                  alt="Apple App Store badge"
+                />
+              </a>
             </div>
           </div>
         </div>

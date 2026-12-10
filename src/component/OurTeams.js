@@ -46,23 +46,23 @@ const OurTeams = () => {
       {/* Content & Team Grid Section (strictly isolates ambient particles above the footer) */}
       <div className="relative w-full overflow-hidden flex-1">
         {/* =================================================================== */}
-        {/* AMBIENT AURORA BACKGROUND MESH                                      */}
+        {/* AMBIENT AURORA BACKGROUND MESH (PURE RADIAL GRADIENTS)              */}
         {/* =================================================================== */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           {/* Top Center Emerald Brand Glow */}
           <div 
-            className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full blur-[130px] opacity-65 dark:opacity-30"
-            style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.4) 0%, rgba(56,189,248,0.2) 50%, transparent 75%)' }}
+            className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[500px] sm:h-[650px] rounded-full opacity-65 dark:opacity-30"
+            style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.24) 0%, rgba(56,189,248,0.11) 45%, transparent 72%)' }}
           />
           {/* Left Side Violet Flare */}
           <div 
-            className="absolute top-1/4 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-60 dark:opacity-25"
-            style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.35) 0%, rgba(236,72,153,0.18) 50%, transparent 75%)' }}
+            className="absolute top-1/4 -left-20 sm:left-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-60 dark:opacity-25"
+            style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.22) 0%, rgba(236,72,153,0.10) 45%, transparent 72%)' }}
           />
           {/* Right Side Sky Cyan Flare */}
           <div 
-            className="absolute top-1/3 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full blur-[120px] opacity-60 dark:opacity-25"
-            style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.35) 0%, rgba(14,165,233,0.18) 50%, transparent 75%)' }}
+            className="absolute top-1/3 -right-20 sm:right-[5%] w-[450px] sm:w-[650px] h-[450px] sm:h-[650px] rounded-full opacity-60 dark:opacity-25"
+            style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(14,165,233,0.10) 45%, transparent 72%)' }}
           />
           {/* Mesh Grid Pattern */}
           <div 
@@ -78,7 +78,7 @@ const OurTeams = () => {
         <AmbientDecorations variant="showcase" />
 
         {/* Main Content Area */}
-        <div className="relative z-10 w-full pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="relative z-10 w-full pt-12 sm:pt-16 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         
         {/* =================================================================== */}
         {/* HERO HEADER SECTION                                                 */}

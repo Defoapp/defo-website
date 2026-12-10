@@ -91,12 +91,17 @@ export default function ScrollToTop() {
       return;
     }
 
-    // If navigating to a hash anchor (e.g. #price), scroll to that element
-    if (hash) {
-      const target = document.querySelector(hash);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-        return;
+    // If navigating to a valid hash anchor (e.g. #price), scroll to that element
+    if (hash && hash.length > 1) {
+      prevPathRef.current = pathname;
+      try {
+        const target = document.querySelector(hash);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+      } catch (e) {
+        // ignore invalid selector
       }
     }
 

@@ -9,7 +9,13 @@ function PricingCard({ priceItem, index = 0 }) {
   const isInView = useInView(cardRef, { once: true, amount: 0.15 });
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, isHovered: false });
 
+  const isCoarse =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(pointer: coarse)').matches;
+
   const handleMouseEnter = () => {
+    if (isCoarse) return;
     if (cardRef.current) {
       cardRectRef.current = cardRef.current.getBoundingClientRect();
     }
@@ -17,7 +23,7 @@ function PricingCard({ priceItem, index = 0 }) {
 
   // Smooth RAF-throttled 3D tactile tilt on hover
   const handleMouseMove = (e) => {
-    if (rafIdRef.current) return;
+    if (isCoarse || rafIdRef.current) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
 

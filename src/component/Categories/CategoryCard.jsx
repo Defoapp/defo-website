@@ -7,7 +7,13 @@ function CategoryCard({ item, index = 0 }) {
   const rafIdRef = useRef(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, isHovered: false });
 
+  const isCoarse =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(pointer: coarse)').matches;
+
   const handleMouseEnter = () => {
+    if (isCoarse) return;
     if (cardRef.current) {
       cardRectRef.current = cardRef.current.getBoundingClientRect();
     }
@@ -15,7 +21,7 @@ function CategoryCard({ item, index = 0 }) {
 
   // Smooth RAF-throttled 3D card tilt on cursor movement
   const handleMouseMove = (e) => {
-    if (rafIdRef.current) return;
+    if (isCoarse || rafIdRef.current) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
 

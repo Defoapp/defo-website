@@ -103,28 +103,28 @@ export default function AppFunnelSection() {
       `}</style>
 
       {/* =================================================================== */}
-      {/* AMBIENT COLORFUL LIGHT AURORA BLOBS (LUMINOUS MULTI-COLOR ACCENTS)  */}
+      {/* AMBIENT COLORFUL LIGHT AURORA BLOBS (PURE RADIAL GRADIENTS)         */}
       {/* =================================================================== */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Top-Center Emerald Brand Halo */}
         <div 
-          className="absolute -top-10 left-1/2 -translate-x-1/2 w-[550px] sm:w-[900px] h-[450px] sm:h-[600px] rounded-full blur-[64px] sm:blur-[72px] opacity-70 dark:opacity-30 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.45) 0%, rgba(52,211,153,0.25) 50%, transparent 75%)', transform: 'translateZ(0)' }}
+          className="absolute -top-10 left-1/2 -translate-x-1/2 w-[550px] sm:w-[900px] h-[450px] sm:h-[600px] rounded-full opacity-70 dark:opacity-30 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.28) 0%, rgba(52,211,153,0.12) 45%, transparent 72%)' }}
         />
         {/* Left Wing Sky Blue / Cyan Aura */}
         <div 
-          className="absolute top-16 -left-20 sm:left-[2%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full blur-[60px] sm:blur-[70px] opacity-75 dark:opacity-35 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.45) 0%, rgba(14,165,233,0.22) 50%, transparent 75%)', transform: 'translateZ(0)' }}
+          className="absolute top-16 -left-20 sm:left-[2%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full opacity-75 dark:opacity-35 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(14,165,233,0.12) 45%, transparent 72%)' }}
         />
         {/* Right Wing Violet / Magenta Aura */}
         <div 
-          className="absolute top-16 -right-20 sm:right-[2%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full blur-[60px] sm:blur-[70px] opacity-75 dark:opacity-35 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.45) 0%, rgba(236,72,153,0.22) 50%, transparent 75%)', transform: 'translateZ(0)' }}
+          className="absolute top-16 -right-20 sm:right-[2%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full opacity-75 dark:opacity-35 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.28) 0%, rgba(236,72,153,0.12) 45%, transparent 72%)' }}
         />
         {/* Bottom Apex Warm Peach / Golden Glow */}
         <div 
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[500px] sm:w-[750px] h-[350px] sm:h-[480px] rounded-full blur-[60px] sm:blur-[70px] opacity-65 dark:opacity-25 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.38) 0%, rgba(249,115,22,0.22) 50%, transparent 75%)', transform: 'translateZ(0)' }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[500px] sm:w-[750px] h-[350px] sm:h-[480px] rounded-full opacity-65 dark:opacity-25 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.24) 0%, rgba(249,115,22,0.12) 45%, transparent 72%)' }}
         />
 
         {/* Delicate Modern Mesh Dots Grid Overlay */}
@@ -161,6 +161,7 @@ export default function AppFunnelSection() {
         <div className="w-full overflow-hidden relative pt-10 sm:pt-14 pb-4">
           <div className="apple-chiclets-grid">
             {APPLE_HERO_56_CHICLETS.map((card) => {
+              const delayMs = Math.round(Math.min(card.delaySec * 180, 220));
               return (
                 <div
                   key={card.id}
@@ -173,38 +174,19 @@ export default function AppFunnelSection() {
                   }}
                   className="relative flex items-center justify-center select-none"
                 >
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      y: -14,
-                      scale: 0.94,
-                    }}
-                    animate={
-                      hasTriggered
-                        ? {
-                            opacity: 1,
-                            y: 0,
-                            scale: 1,
-                          }
-                        : {
-                            opacity: 0,
-                            y: -14,
-                            scale: 0.94,
-                          }
-                    }
-                    transition={{
-                      duration: 0.38,
-                      delay: Math.min(card.delaySec * 0.18, 0.22),
-                      ease: [0.16, 1, 0.3, 1], // Apple HIG fluid spring easing
-                    }}
+                  <div
                     style={{
-                      transform: 'translateZ(0)',
-                      willChange: hasTriggered ? 'auto' : 'transform, opacity',
+                      opacity: hasTriggered ? 1 : 0,
+                      transform: hasTriggered ? 'translate3d(0, 0, 0) scale(1)' : 'translate3d(0, -14px, 0) scale(0.94)',
+                      transitionProperty: 'transform, opacity',
+                      transitionDuration: '380ms',
+                      transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                      transitionDelay: `${delayMs}ms`,
                     }}
                     className="w-full h-full"
                   >
                     <SquircleCard item={card} isVisible={hasTriggered} />
-                  </motion.div>
+                  </div>
                 </div>
               );
             })}

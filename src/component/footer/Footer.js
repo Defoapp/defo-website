@@ -217,13 +217,12 @@ function Footer() {
             <div>
               <h2 className={titleStyle}>Useful Links</h2>
               <div className="flex flex-col">
-                <Link
-                  to="/#"
-                  onClick={() => handleLinkClick("/")}
+                <a
+                  href="mailto:support@yesdefo.com"
                   className={subHeadingStyle}
                 >
                   Support
-                </Link>
+                </a>
                 <Link
                   to="/faq"
                   onClick={() => handleLinkClick("/faq")}

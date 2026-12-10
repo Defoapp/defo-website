@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from "../../context/ThemeContext";
 
 const LearnArticleModal = ({ article, onClose, onSelectNext }) => {
@@ -6,6 +6,20 @@ const LearnArticleModal = ({ article, onClose, onSelectNext }) => {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  useEffect(() => {
+    setSelectedAnswer(null);
+    setIsAnswered(false);
+  }, [article]);
+
+  useEffect(() => {
+    if (!article) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [article, onClose]);
 
   if (!article) return null;
 
@@ -23,7 +37,10 @@ const LearnArticleModal = ({ article, onClose, onSelectNext }) => {
   const quiz = article.fullArticle?.quiz;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-md bg-black/80 animate-in fade-in duration-200 font-inter">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-md bg-black/80 animate-in fade-in duration-200 font-inter"
+      onClick={onClose}
+    >
       <div
         className={`relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-10 shadow-2xl transition-all duration-300 scrollbar-thin ${
           isDark

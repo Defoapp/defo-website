@@ -15,17 +15,17 @@ const COLUMN_CONFIGS = [
 const PRECOMPUTED_COLUMNS = HERO_COLUMNS_DATA.map((colCards) => [...colCards, ...colCards]);
 
 // Memoized background columns component — isolated from headline typing & tilt state
-const HeroBackgroundColumns = memo(function HeroBackgroundColumns() {
+const HeroBackgroundColumns = memo(function HeroBackgroundColumns({ isHeroVisible, visibleCols }) {
   return (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-3.5 h-full w-[110%] -left-[5%] -top-[10%]">
-        {PRECOMPUTED_COLUMNS.map((loopCards, colIdx) => {
+        {PRECOMPUTED_COLUMNS.slice(0, visibleCols).map((loopCards, colIdx) => {
           const config = COLUMN_CONFIGS[colIdx % COLUMN_CONFIGS.length];
 
           return (
             <div 
               key={colIdx} 
-              className={`hero-col-wrapper relative overflow-hidden h-[125%] ${colIdx >= 2 ? 'hidden sm:block' : ''} ${colIdx >= 3 ? 'hidden md:block' : ''} ${colIdx >= 4 ? 'hidden lg:block' : ''}`}
+              className="hero-col-wrapper relative overflow-hidden h-[125%]"
             >
               <div
                 className={`flex flex-col gap-3 sm:gap-3.5 ${
@@ -33,6 +33,7 @@ const HeroBackgroundColumns = memo(function HeroBackgroundColumns() {
                 }`}
                 style={{
                   '--scroll-duration': config.duration,
+                  animationPlayState: isHeroVisible ? 'running' : 'paused',
                 }}
               >
                 {loopCards.map((card, cardIdx) => (
@@ -41,6 +42,7 @@ const HeroBackgroundColumns = memo(function HeroBackgroundColumns() {
                     card={card}
                     cardIdx={cardIdx}
                     colIdx={colIdx}
+                    isHeroVisible={isHeroVisible}
                   />
                 ))}
               </div>
@@ -52,12 +54,43 @@ const HeroBackgroundColumns = memo(function HeroBackgroundColumns() {
   );
 });
 
+const getVisibleCols = () => {
+  if (typeof window === 'undefined') return 5;
+  const w = window.innerWidth;
+  if (w >= 1200) return 5; // lg
+  if (w >= 1060) return 4; // md
+  if (w >= 768) return 3;  // sm
+  return 2;
+};
+
 export default function HeroSection({ onExploreClick }) {
   // Interactive 3D tilt state for the center hero typography card
+  const heroContainerRef = useRef(null);
   const heroCardRef = useRef(null);
   const heroRectRef = useRef(null);
   const rafIdRef = useRef(null);
   const [headlineTilt, setHeadlineTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
+  const [visibleCols, setVisibleCols] = useState(getVisibleCols);
+
+  // Track responsive column count matching tailwind.config.js breakpoints
+  useEffect(() => {
+    const onResize = () => setVisibleCols(getVisibleCols());
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Pause hero marquee & card flips when scrolled out of view
+  useEffect(() => {
+    const el = heroContainerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsHeroVisible(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Kinetic Typewriter effect with shake on load
   const fullInformationText = "Information";
@@ -101,14 +134,20 @@ export default function HeroSection({ onExploreClick }) {
     };
   }, []);
 
+  const isCoarse =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(pointer: coarse)').matches;
+
   const handleHeroMouseEnter = () => {
+    if (isCoarse) return;
     if (heroCardRef.current) {
       heroRectRef.current = heroCardRef.current.getBoundingClientRect();
     }
   };
 
   const handleHeroMouseMove = (e) => {
-    if (rafIdRef.current) return;
+    if (isCoarse || rafIdRef.current) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
 
@@ -159,16 +198,17 @@ export default function HeroSection({ onExploreClick }) {
   return (
     <div 
       id="home"
+      ref={heroContainerRef}
       onMouseEnter={handleHeroMouseEnter}
       onMouseMove={handleHeroMouseMove}
       onMouseLeave={handleHeroMouseLeave}
-      className="relative w-full min-h-[720px] lg:h-screen lg:max-h-[980px] overflow-hidden bg-[#0a0d14] text-white flex flex-col justify-between select-none"
+      className="relative w-full min-h-[620px] sm:min-h-[700px] lg:h-screen lg:max-h-[980px] overflow-hidden bg-[#0a0d14] text-white flex flex-col justify-between select-none"
     >
       
       {/* ================================================================== */}
       {/* BACKGROUND JUMBLED MASONRY COLUMNS (MEMOIZED INDEPENDENT LAYER)    */}
       {/* ================================================================== */}
-      <HeroBackgroundColumns />
+      <HeroBackgroundColumns isHeroVisible={isHeroVisible} visibleCols={visibleCols} />
 
       {/* ================================================================== */}
       {/* DARK CINEMATIC VIGNETTE OVERLAY                                    */}

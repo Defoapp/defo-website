@@ -129,7 +129,7 @@ function CategoryRow({
   return (
     <div
       ref={rowRef}
-      className="w-full grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7"
+      className="w-full grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7"
     >
       {rowItems.map((category, colIdx) => {
         const colRank = getColRank(colIdx, rowItems.length);
@@ -276,27 +276,27 @@ export default function CategoriesSection() {
       {/* Top transition soft fade from previous section */}
       <div className="absolute top-0 inset-x-0 h-16 sm:h-20 bg-gradient-to-b from-[#edf4fc] dark:from-[#07090e] to-transparent pointer-events-none z-10" />
 
-      {/* Ambient Colorful Light Aurora Blobs behind categories stage */}
+      {/* Ambient Colorful Light Aurora Blobs behind categories stage (pure radial gradients) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Top-Center Emerald Brand Halo */}
         <div 
-          className="absolute -top-12 left-1/2 -translate-x-1/2 w-[550px] sm:w-[900px] h-[400px] sm:h-[550px] rounded-full blur-[110px] sm:blur-[140px] opacity-75 dark:opacity-30"
-          style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.42) 0%, rgba(52,211,153,0.22) 50%, transparent 75%)' }}
+          className="absolute -top-12 left-1/2 -translate-x-1/2 w-[550px] sm:w-[900px] h-[400px] sm:h-[550px] rounded-full opacity-75 dark:opacity-30"
+          style={{ background: 'radial-gradient(circle, rgba(0,242,152,0.26) 0%, rgba(52,211,153,0.11) 45%, transparent 72%)' }}
         />
         {/* Left Flank Sky Blue / Cyan Aura */}
         <div 
-          className="absolute top-1/4 -left-20 sm:left-[3%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full blur-[100px] sm:blur-[130px] opacity-75 dark:opacity-35"
-          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.42) 0%, rgba(14,165,233,0.20) 50%, transparent 75%)' }}
+          className="absolute top-1/4 -left-20 sm:left-[3%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full opacity-75 dark:opacity-35"
+          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.26) 0%, rgba(14,165,233,0.11) 45%, transparent 72%)' }}
         />
         {/* Right Flank Violet / Magenta Aura */}
         <div 
-          className="absolute top-1/4 -right-20 sm:right-[3%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full blur-[100px] sm:blur-[130px] opacity-75 dark:opacity-35"
-          style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.42) 0%, rgba(236,72,153,0.20) 50%, transparent 75%)' }}
+          className="absolute top-1/4 -right-20 sm:right-[3%] w-[450px] sm:w-[650px] h-[450px] sm:h-[600px] rounded-full opacity-75 dark:opacity-35"
+          style={{ background: 'radial-gradient(circle, rgba(192,132,252,0.26) 0%, rgba(236,72,153,0.11) 45%, transparent 72%)' }}
         />
         {/* Lower Ambient Amber / Rose Glow */}
         <div 
-          className="absolute bottom-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[850px] h-[350px] sm:h-[450px] rounded-full blur-[100px] sm:blur-[130px] opacity-65 dark:opacity-25"
-          style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.32) 0%, rgba(244,114,182,0.20) 50%, transparent 75%)' }}
+          className="absolute bottom-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[850px] h-[350px] sm:h-[450px] rounded-full opacity-65 dark:opacity-25"
+          style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.20) 0%, rgba(244,114,182,0.11) 45%, transparent 72%)' }}
         />
         {/* Delicate Modern Mesh Dots Grid Overlay */}
         <div 
@@ -367,7 +367,6 @@ export default function CategoriesSection() {
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  setDealKey((k) => k + 1);
                   setForceDealAll(true);
                 }}
                 placeholder="Search 12+ categories..."
@@ -378,7 +377,6 @@ export default function CategoriesSection() {
                   type="button"
                   onClick={() => {
                     setSearchQuery('');
-                    setDealKey((k) => k + 1);
                     setForceDealAll(true);
                   }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs cursor-pointer font-bold"

@@ -33,21 +33,6 @@ export default function TeamMemberCard({ member, index = 0 }) {
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => setIsHovered((prev) => !prev)}
     >
-      <style>{`
-        @keyframes idCardSwing {
-          0% { transform: rotate(0deg); }
-          22% { transform: rotate(-4deg); }
-          45% { transform: rotate(3deg); }
-          70% { transform: rotate(-1.5deg); }
-          88% { transform: rotate(0.8deg); }
-          100% { transform: rotate(0deg); }
-        }
-        .animate-id-swing {
-          transform-origin: 50% -20px;
-          animation: idCardSwing 0.75s cubic-bezier(0.34, 1.3, 0.64, 1);
-        }
-      `}</style>
-
       <div
         className={`group relative w-full h-[395px] sm:h-[420px] bg-white dark:bg-[#0f1422] rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center overflow-hidden transition-all duration-300 cursor-pointer ${
           isHovered
@@ -144,7 +129,7 @@ export default function TeamMemberCard({ member, index = 0 }) {
             className={`relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 shrink-0 transition-all duration-400 ease-out ${
               isHovered
                 ? 'w-44 h-44 sm:w-48 sm:h-48 mb-2 shadow-xl border-emerald-500/60 dark:border-emerald-400/50'
-                : 'w-24 h-24 sm:w-26 sm:h-26 shadow-md border-emerald-500/40 dark:border-emerald-500/30'
+                : 'w-24 h-24 sm:w-28 sm:h-28 shadow-md border-emerald-500/40 dark:border-emerald-500/30'
             }`}
           >
             <img

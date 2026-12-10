@@ -58,7 +58,7 @@ const BACKFACE_INFO = {
   },
 };
 
-function FlippingHeroCard({ card, cardIdx, colIdx }) {
+function FlippingHeroCard({ card, cardIdx, colIdx, isHeroVisible = true }) {
   const canFlip = cardIdx % 2 === 0;
   const [isFlipped, setIsFlipped] = useState(false);
   const [hasFlippedOnce, setHasFlippedOnce] = useState(false);
@@ -83,8 +83,11 @@ function FlippingHeroCard({ card, cardIdx, colIdx }) {
   const flipAxis = (colIdx + cardIdx) % 3 === 0 ? 'X' : 'Y';
 
   useEffect(() => {
-    // Only periodically flip a curated subset of cards (e.g. index 0, 2) to prevent excessive concurrent timers & repaints
-    if (!canFlip) return;
+    // Only periodically flip a curated subset of cards while the hero is visible
+    if (!canFlip || !isHeroVisible) {
+      setIsFlipped(false);
+      return;
+    }
 
     const initialDelay = 2500 + ((colIdx * 1200 + cardIdx * 800) % 7000);
     const flipDuration = 3200;
@@ -111,7 +114,7 @@ function FlippingHeroCard({ card, cardIdx, colIdx }) {
       clearTimeout(flipTimer);
       if (cycleInterval) clearInterval(cycleInterval);
     };
-  }, [canFlip, cardIdx, colIdx]);
+  }, [canFlip, cardIdx, colIdx, isHeroVisible]);
 
   // Compute 3D rotation transform string with physical forward depth pop
   const flipTransform = isFlipped
