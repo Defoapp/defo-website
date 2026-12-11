@@ -206,7 +206,7 @@ const Careers = () => {
 
           {/* Description Banner */}
           <div className="w-full py-12 px-4 bg-gradient-to-r from-defoGreen from-[-58.97%] to-defoBlue to-50%">
-            <p className="text-center font-semibold text-white text-2xl md:text-4xl max-w-4xl mx-auto leading-relaxed">
+            <p className="stay-white text-center font-semibold !text-white text-2xl md:text-4xl max-w-4xl mx-auto leading-relaxed">
               Defo truly values work-life balance. We work hard and deliver, but
               at the end of the day you can switch off.
             </p>

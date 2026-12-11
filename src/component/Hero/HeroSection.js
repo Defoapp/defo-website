@@ -202,7 +202,7 @@ export default function HeroSection({ onExploreClick }) {
       onMouseEnter={handleHeroMouseEnter}
       onMouseMove={handleHeroMouseMove}
       onMouseLeave={handleHeroMouseLeave}
-      className="relative w-full min-h-[620px] sm:min-h-[700px] lg:h-screen lg:max-h-[980px] overflow-hidden bg-[#0a0d14] text-white flex flex-col justify-between select-none"
+      className="preserve-dark relative w-full min-h-[620px] sm:min-h-[700px] lg:h-screen lg:max-h-[980px] overflow-hidden bg-[#0a0d14] text-white flex flex-col justify-between select-none"
     >
       
       {/* ================================================================== */}

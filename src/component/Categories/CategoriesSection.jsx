@@ -427,12 +427,12 @@ export default function CategoriesSection() {
             <svg className="w-12 h-12 text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
             </svg>
-            <h3 className="text-lg font-bold text-slate-700">No categories found</h3>
-            <p className="text-sm text-slate-500 mt-1">Try adjusting your search or category filter</p>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">No categories found</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Try adjusting your search or category filter</p>
             <button
               type="button"
               onClick={() => { setActiveFilter('all'); setSearchQuery(''); setDealKey(k => k + 1); setForceDealAll(true); }}
-              className="mt-4 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#191e38] text-white cursor-pointer"
+              className="mt-4 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#191e38] dark:bg-[#00f298] text-white dark:text-slate-950 cursor-pointer"
             >
               Reset Filters
             </button>

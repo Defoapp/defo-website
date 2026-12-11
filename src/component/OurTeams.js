@@ -184,7 +184,7 @@ const OurTeams = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="relative mt-24 sm:mt-32 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-2xl"
+          className="preserve-dark relative mt-24 sm:mt-32 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-2xl"
         >
           {/* Subtle Ambient Glass Highlights */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.25),_transparent_70%)] pointer-events-none" />

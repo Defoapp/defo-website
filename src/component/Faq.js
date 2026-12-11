@@ -103,7 +103,7 @@ const Faq = () => {
           {filteredFaqs.length === 0 && (
             <div className="w-full text-center py-8">
               <img className="w-44 md:w-56 mx-auto mb-4" src={noData} alt="No data found" />
-              <h2 className="text-white text-xl md:text-2xl font-medium px-4">
+              <h2 className="stay-white text-white text-xl md:text-2xl font-medium px-4">
                 No results found for "{search}".
               </h2>
               <p className="text-gray-200 text-base md:text-lg my-2 px-4">

@@ -131,7 +131,7 @@ function About() {
               href="https://lowpow.dev/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm tracking-wide bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm tracking-wide bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 hover:-translate-y-0.5 transition-all duration-300"
             >
               <span>Explore LowPow</span>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -187,7 +187,13 @@ function About() {
                   >
                     <img src={logo} alt="Defo App" className="h-6 sm:h-7 w-auto object-contain" />
                   </div>
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#3ECF7A]/15 text-[#3ECF7A] border border-[#3ECF7A]/20">
+                  <span
+                    className={`text-xs font-semibold px-3 py-1 rounded-full border ${
+                      isDark
+                        ? "bg-[#3ECF7A]/15 text-[#3ECF7A] border-[#3ECF7A]/20"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    }`}
+                  >
                     The Platform
                   </span>
                 </div>
@@ -228,7 +234,9 @@ function About() {
                   href="https://play.google.com/store/apps/details?id=dev.lowpow.defo&pli=1"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3ECF7A] hover:underline"
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold hover:underline ${
+                    isDark ? "text-[#3ECF7A]" : "text-emerald-700"
+                  }`}
                 >
                   Download Free App →
                 </a>
@@ -262,7 +270,13 @@ function About() {
                       } dark:brightness-0 dark:invert dark:opacity-95`}
                     />
                   </div>
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/20">
+                  <span
+                    className={`text-xs font-semibold px-3 py-1 rounded-full border ${
+                      isDark
+                        ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/20"
+                        : "bg-cyan-50 text-cyan-700 border-cyan-200"
+                    }`}
+                  >
                     Product Studio
                   </span>
                 </div>
@@ -303,7 +317,9 @@ function About() {
                   href="https://lowpow.dev/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:underline"
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold hover:underline ${
+                    isDark ? "text-cyan-400" : "text-cyan-700"
+                  }`}
                 >
                   Visit lowpow.dev →
                 </a>
@@ -318,7 +334,7 @@ function About() {
       {/* ========================================================================= */}
       <section className="py-12 md:py-16">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#100C40] via-[#09352e] to-[#100C40] border border-emerald-500/25 p-8 sm:p-14 text-white shadow-2xl">
+          <div className="preserve-dark relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#100C40] via-[#09352e] to-[#100C40] border border-emerald-500/25 p-8 sm:p-14 text-white shadow-2xl">
             {/* Background elements */}
             <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#3ECF7A]/20 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none" />
@@ -520,7 +536,7 @@ function About() {
       {/* ========================================================================= */}
       <section className="py-20 md:py-28 relative">
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="relative rounded-3xl p-8 sm:p-14 overflow-hidden bg-gradient-to-br from-[#100C40] via-[#0d222d] to-[#041215] text-white border border-emerald-500/25 shadow-2xl text-center">
+          <div className="preserve-dark relative rounded-3xl p-8 sm:p-14 overflow-hidden bg-gradient-to-br from-[#100C40] via-[#0d222d] to-[#041215] text-white border border-emerald-500/25 shadow-2xl text-center">
             {/* Ambient Backlight */}
             <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#3ECF7A]/25 rounded-full blur-3xl pointer-events-none" />
 

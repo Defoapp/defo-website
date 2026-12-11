@@ -328,13 +328,23 @@ const Topics = () => {
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
+                          isDark
+                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                      >
                         Active Category
                       </span>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className={`text-xs font-mono ${isDark ? "text-slate-400" : "text-slate-600"}`}>
                         {currentTopic.subtopics.length} Featured Subtopics
                       </span>
-                      <span className="text-xs text-amber-400 flex items-center gap-1 font-semibold">
+                      <span
+                        className={`text-xs flex items-center gap-1 font-semibold ${
+                          isDark ? "text-amber-400" : "text-amber-700"
+                        }`}
+                      >
                         ★ {currentTopic.rating}
                       </span>
                     </div>
@@ -394,7 +404,7 @@ const Topics = () => {
                   Select any card to preview the infotainment video guides and key takeaways.
                 </p>
               </div>
-              <span className="text-xs font-mono text-cyan-400">
+              <span className={`text-xs font-mono font-semibold ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
                 {currentTopic.subtopics.length} Guides Available
               </span>
             </div>
@@ -470,7 +480,13 @@ const Topics = () => {
                       Explore Guide
                     </span>
 
-                    <div className="w-7 h-7 rounded-full bg-white/10 group-hover:bg-cyan-500 group-hover:text-black flex items-center justify-center transition-all duration-300">
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 ${
+                        isDark
+                          ? "bg-white/10 group-hover:bg-cyan-500 group-hover:text-black"
+                          : "bg-slate-100 text-slate-700 group-hover:bg-emerald-500 group-hover:text-white"
+                      }`}
+                    >
                       <svg
                         className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform"
                         fill="none"
@@ -499,7 +515,7 @@ const Topics = () => {
             : "bg-white/80 border-slate-200 shadow-sm"
         }`}>
           <div className="text-center mb-8">
-            <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">
+            <span className={`text-xs font-mono uppercase tracking-wider font-semibold ${isDark ? "text-cyan-400" : "text-cyan-700"}`}>
               All 15 Disciplines
             </span>
             <h3
@@ -524,7 +540,9 @@ const Topics = () => {
                 }}
                 className={`p-3.5 rounded-2xl flex flex-col items-center text-center transition-all duration-200 cursor-pointer border ${
                   currentTopic.id === t.id
-                    ? "bg-white/20 border-cyan-400 scale-105 shadow-md"
+                    ? isDark
+                      ? "bg-white/20 border-cyan-400 scale-105 shadow-md text-white"
+                      : "bg-emerald-50 border-emerald-500 scale-105 shadow-md text-emerald-950"
                     : isDark
                     ? "bg-white/5 border-white/5 hover:bg-white/10 text-white"
                     : "bg-white border-slate-200 hover:bg-slate-50 text-slate-800 shadow-sm"
@@ -543,12 +561,12 @@ const Topics = () => {
         </section>
 
         {/* Bottom CTA Banner */}
-        <section className="my-16 p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-cyan-950/30 to-blue-950/40 border border-emerald-500/30 text-center relative overflow-hidden">
+        <section className="preserve-dark my-16 p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-[#0a2e26] via-[#0c2d3a] to-[#0f172a] border border-emerald-500/30 text-center relative overflow-hidden shadow-2xl">
           <div className="relative z-10 max-w-2xl mx-auto">
-            <h3 className="text-2xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
+            <h3 className="stay-white text-2xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">
               Want to Master These Skills on the Go?
             </h3>
-            <p className="text-slate-300 text-sm sm:text-base mb-8 font-light">
+            <p className="text-slate-200 text-sm sm:text-base mb-8 font-light">
               Download Defo to stream short 4K infotainment guides, save your favorite recipes & editing tutorials, and learn with millions of creators.
             </p>
 

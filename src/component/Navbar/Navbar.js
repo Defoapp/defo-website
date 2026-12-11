@@ -122,7 +122,7 @@ const Navbar = () => {
       <div className="hidden sm:flex items-center gap-2 md:gap-3 shrink-0">
         <ThemeToggle />
         <a href="https://creator.yesdefo.com/" target="_blank" rel="noreferrer" className="shrink-0">
-          <div className="px-3 md:px-4 py-1.5 text-xs md:text-sm lg:text-base rounded-xl no-underline bg-green-500 font-medium text-white shadow-lg transition-all duration-200 hover:bg-white hover:text-green-600 cursor-pointer whitespace-nowrap">
+          <div className="px-3 md:px-4 py-1.5 text-xs md:text-sm lg:text-base rounded-xl no-underline bg-emerald-700 hover:bg-emerald-600 font-semibold text-white shadow-lg transition-all duration-200 cursor-pointer whitespace-nowrap">
             <span>Join Creator</span>
           </div>
         </a>
@@ -231,7 +231,7 @@ const Navbar = () => {
                     <a href="https://creator.yesdefo.com/" target="_blank" rel="noreferrer">
                       <div
                         onClick={() => setToggle(false)}
-                        className="font-poppins text-center font-medium cursor-pointer text-[16px] text-white bg-green-500 p-2.5 rounded-xl mt-2 transition-transform active:scale-95 shadow-md shadow-green-500/30"
+                        className="font-poppins text-center font-semibold cursor-pointer text-[16px] text-white bg-emerald-700 hover:bg-emerald-600 p-2.5 rounded-xl mt-2 transition-transform active:scale-95 shadow-md shadow-emerald-700/30"
                       >
                         Join Creator
                       </div>

@@ -208,7 +208,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
           {/* Left Bolt Rivet */}
           <div className="w-2 h-2 rounded-full bg-slate-600 dark:bg-slate-900 border border-slate-400 shadow-inner" />
           {/* Center Title Tag */}
-          <span className="text-[9px] font-mono tracking-widest text-slate-500 dark:text-slate-300 uppercase font-semibold">
+          <span className="text-[9px] font-mono tracking-widest text-slate-800 dark:text-slate-200 uppercase font-bold">
             DEFO TALENT LAB
           </span>
           {/* Right Bolt Rivet */}
@@ -333,7 +333,7 @@ export default function HangingHiringBanner({ onExploreClick }) {
           {/* Interactive Hint Bottom Pill */}
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
             <span>✨ Tap sign to swing & view</span>
-            <span className="text-emerald-500 dark:text-emerald-400 font-bold group-hover:translate-y-0.5 transition-transform">
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold group-hover:translate-y-0.5 transition-transform">
               Scroll Down ↓
             </span>
           </div>

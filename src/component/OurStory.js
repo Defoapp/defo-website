@@ -1,5 +1,5 @@
-import React, { useState, useRef } from "react";
-import { motion, useScroll, useSpring, useTransform, useInView, AnimatePresence } from "framer-motion";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { motion, useSpring, useTransform, useMotionValue, AnimatePresence } from "framer-motion";
 
 import Navbar from "../component/Navbar/Navbar";
 import Footer from "../component/footer/Footer";
@@ -66,170 +66,215 @@ const BLAST_PARTICLES = [
 ];
 
 function TimelineEndSparkle({ isDark, spineScaleY }) {
-  // Dynamic scaling and opacity linked to laser line scroll completion
-  const blastScale = useTransform(spineScaleY, [0.65, 0.95], [0.75, 1.05]);
-  const blastOpacity = useTransform(spineScaleY, [0.55, 0.9], [0.4, 1]);
-  const [burstActive, setBurstActive] = useState(false);
+  const orbOpacity = useTransform(spineScaleY, [0.5, 0.99], [0.85, 1]);
+  const [isConnected, setIsConnected] = useState(false);
+  const [blastKey, setBlastKey] = useState(0);
+  const [isBlasting, setIsBlasting] = useState(false);
+  const wasConnectedRef = useRef(false);
+  const blastTimerRef = useRef(null);
   const sparkleRef = useRef(null);
-  const isSparkleInView = useInView(sparkleRef, { amount: 0.05 });
+
+  const triggerBlast = useCallback(() => {
+    if (blastTimerRef.current) {
+      clearTimeout(blastTimerRef.current);
+    }
+    setBlastKey((k) => k + 1);
+    setIsBlasting(true);
+    blastTimerRef.current = setTimeout(() => {
+      setIsBlasting(false);
+    }, 1350);
+  }, []);
+
+  useEffect(() => {
+    const checkConnection = (latest) => {
+      if (latest >= 0.994 && !wasConnectedRef.current) {
+        wasConnectedRef.current = true;
+        setIsConnected(true);
+        triggerBlast();
+      } else if (latest < 0.988 && wasConnectedRef.current) {
+        wasConnectedRef.current = false;
+        setIsConnected(false);
+        if (blastTimerRef.current) {
+          clearTimeout(blastTimerRef.current);
+        }
+        setIsBlasting(false);
+      }
+    };
+
+    const unsubscribe = spineScaleY.on("change", checkConnection);
+    const rafId = requestAnimationFrame(() => checkConnection(spineScaleY.get()));
+    return () => {
+      cancelAnimationFrame(rafId);
+      unsubscribe();
+      if (blastTimerRef.current) {
+        clearTimeout(blastTimerRef.current);
+      }
+    };
+  }, [spineScaleY, triggerBlast]);
 
   const handleOrbClick = () => {
-    setBurstActive(true);
-    setTimeout(() => setBurstActive(false), 900);
+    triggerBlast();
   };
+
+  const showBlast = isConnected || isBlasting;
 
   return (
     <>
       {/* Central Flash Aura & Blast Shockwaves (at the exact terminus tip of the laser line) */}
-      <div ref={sparkleRef} className="absolute bottom-0 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 translate-y-1/2 z-30 flex items-center justify-center">
+      <div
+        ref={sparkleRef}
+        data-connected={isConnected ? "true" : "false"}
+        data-blasting={showBlast ? "true" : "false"}
+        className="absolute bottom-0 left-7 sm:left-8 lg:left-1/2 -translate-x-1/2 translate-y-1/2 z-30 flex items-center justify-center"
+      >
         <motion.div
-          style={{ scale: blastScale, opacity: blastOpacity }}
+          style={{ opacity: orbOpacity }}
+          animate={isBlasting ? { scale: [1, 1.28, 0.96, 1] } : { scale: 1 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
           className="relative flex items-center justify-center"
         >
-          {/* Connection Collar at exact line terminus */}
-          <div className={`absolute -top-4 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_#ffffff,0_0_20px_#00f298] ${isSparkleInView ? "animate-ping" : ""}`} />
-
-          {/* Large Ambient Radial Glow Flare */}
+          {/* Ambient Radial Glow Flare (intensifies on connection) */}
           <div
-            className={`absolute w-52 h-52 rounded-full blur-3xl opacity-80 pointer-events-none ${isSparkleInView ? "animate-pulse" : ""}`}
+            className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-500 ${
+              isBlasting
+                ? "w-64 h-64 opacity-95"
+                : isConnected
+                ? "w-52 h-52 opacity-80"
+                : "w-24 h-24 opacity-30"
+            }`}
             style={{
               background:
-                "radial-gradient(circle, rgba(0,242,152,0.7) 0%, rgba(56,189,248,0.5) 35%, rgba(192,132,252,0.3) 65%, transparent 85%)",
+                "radial-gradient(circle, rgba(0,242,152,0.75) 0%, rgba(56,189,248,0.5) 35%, rgba(192,132,252,0.3) 65%, transparent 85%)",
             }}
           />
 
-          {/* 8 Supernova Ray Beams (active only when in view) */}
-          {isSparkleInView && BLAST_RAYS.map((deg, i) => (
+          {/* Instant Impact Core Flash Flare on Touch / Click */}
+          {isBlasting && (
             <motion.div
-              key={`ray-${i}`}
-              animate={{
-                scaleY: [0.4, 1.35, 0.4],
-                opacity: [0.3, 0.9, 0.3],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                delay: i * 0.12,
-                ease: "easeInOut",
-              }}
-              className="absolute w-[2px] h-32 origin-center pointer-events-none"
-              style={{
-                transform: `rotate(${deg}deg)`,
-                background:
-                  "linear-gradient(to bottom, transparent, #00f298, #ffffff, #38bdf8, transparent)",
-                filter: "drop-shadow(0 0 6px #00f298)",
-              }}
+              key={`flash-${blastKey}`}
+              initial={{ scale: 0.35, opacity: 1 }}
+              animate={{ scale: 3.4, opacity: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
+              className="absolute w-16 h-16 rounded-full bg-gradient-to-tr from-white via-[#00f298] to-cyan-300 blur-md pointer-events-none z-20"
             />
-          ))}
+          )}
 
-          {/* Concentric Expanding Shockwaves (active only when in view) */}
-          {isSparkleInView && (
-            <>
+          {/* Sustained Radial Blast Effect — active whenever the laser line touches/connects to the orb */}
+          {showBlast && (
+            <div key={`blast-${blastKey}`} data-testid="timeline-connect-blast" className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              {/* 8 Supernova Ray Beams Bursting Outward */}
+              {BLAST_RAYS.map((deg, i) => (
+                <motion.div
+                  key={`ray-${i}`}
+                  initial={{ scaleY: 0.2, opacity: 0.95, rotate: deg }}
+                  animate={{ scaleY: [0.3, 1.45, 0.3], opacity: [0.35, 0.95, 0.35], rotate: deg }}
+                  transition={{
+                    duration: 1.8,
+                    repeat: Infinity,
+                    delay: i * 0.08,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute w-[2.5px] h-36 origin-center pointer-events-none"
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, transparent, #00f298, #ffffff, #38bdf8, transparent)",
+                    filter: "drop-shadow(0 0 8px #00f298)",
+                  }}
+                />
+              ))}
+
+              {/* Concentric Expanding Impact Shockwaves */}
               <motion.div
-                animate={{ scale: [0.3, 3.5], opacity: [0.95, 0] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
+                initial={{ scale: 0.35, opacity: 1 }}
+                animate={{ scale: 4.2, opacity: 0 }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                className="absolute w-16 h-16 rounded-full border-[3px] border-white shadow-[0_0_24px_#00f298] pointer-events-none z-30"
+              />
+              <motion.div
+                initial={{ scale: 0.35, opacity: 0.95 }}
+                animate={{ scale: 3.6, opacity: 0 }}
+                transition={{ duration: 1.8, repeat: Infinity, delay: 0.45, ease: "easeOut" }}
                 className="absolute w-16 h-16 rounded-full border-2 border-[#00f298] shadow-[0_0_20px_#00f298] pointer-events-none"
               />
               <motion.div
-                animate={{ scale: [0.3, 2.9], opacity: [0.85, 0] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 0.55 }}
+                initial={{ scale: 0.35, opacity: 0.85 }}
+                animate={{ scale: 3.0, opacity: 0 }}
+                transition={{ duration: 1.8, repeat: Infinity, delay: 0.9, ease: "easeOut" }}
                 className="absolute w-16 h-16 rounded-full border-2 border-cyan-400 shadow-[0_0_16px_#38bdf8] pointer-events-none"
               />
               <motion.div
-                animate={{ scale: [0.3, 2.3], opacity: [0.75, 0] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.1 }}
+                initial={{ scale: 0.35, opacity: 0.8 }}
+                animate={{ scale: 2.4, opacity: 0 }}
+                transition={{ duration: 1.8, repeat: Infinity, delay: 1.35, ease: "easeOut" }}
                 className="absolute w-16 h-16 rounded-full border border-purple-400 shadow-[0_0_14px_#c084fc] pointer-events-none"
               />
-              <motion.div
-                animate={{ scale: [0.3, 1.7], opacity: [0.8, 0] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", delay: 1.65 }}
-                className="absolute w-16 h-16 rounded-full border border-amber-400 shadow-[0_0_12px_#fbbf24] pointer-events-none"
-              />
-            </>
-          )}
 
-          {/* Interactive Blast Shockwave on Click */}
-          {burstActive && (
-            <motion.div
-              initial={{ scale: 0.5, opacity: 1 }}
-              animate={{ scale: 4.5, opacity: 0 }}
-              transition={{ duration: 0.85, ease: "easeOut" }}
-              className="absolute w-20 h-20 rounded-full border-4 border-white shadow-[0_0_35px_#00f298] pointer-events-none z-30"
-            />
-          )}
+              {/* 360-Degree Radiating Blast Sparkle Particles */}
+              {BLAST_PARTICLES.map((p) => {
+                const rad = (p.deg * Math.PI) / 180;
+                const targetX = Math.round(Math.cos(rad) * (p.dist * 1.25));
+                const targetY = Math.round(Math.sin(rad) * (p.dist * 1.25));
 
-          {/* 360-Degree Radiating Blast Sparkle Particles (active only when in view) */}
-          {isSparkleInView && BLAST_PARTICLES.map((p) => {
-            const rad = (p.deg * Math.PI) / 180;
-            const targetX = Math.round(Math.cos(rad) * p.dist);
-            const targetY = Math.round(Math.sin(rad) * p.dist);
-
-            return (
-              <motion.div
-                key={p.id}
-                initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
-                animate={{
-                  x: [0, targetX],
-                  y: [0, targetY],
-                  scale: [0, p.isStar ? 1.6 : 1.3, 0],
-                  opacity: [1, 1, 0],
-                  rotate: p.isStar ? [0, 180] : 0,
-                }}
-                transition={{
-                  duration: 2.2,
-                  repeat: Infinity,
-                  delay: p.delay,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="absolute pointer-events-none flex items-center justify-center"
-                style={{
-                  width: p.size,
-                  height: p.size,
-                  color: p.color,
-                }}
-              >
-                {p.isStar ? (
-                  <SparkleStarIcon className="w-full h-full drop-shadow-[0_0_10px_currentColor]" />
-                ) : (
-                  <div
-                    className="w-full h-full rounded-full"
-                    style={{
-                      backgroundColor: p.color,
-                      boxShadow: `0 0 10px ${p.color}, 0 0 18px ${p.color}`,
+                return (
+                  <motion.div
+                    key={p.id}
+                    initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+                    animate={{
+                      x: [0, targetX],
+                      y: [0, targetY],
+                      scale: [0.2, p.isStar ? 1.65 : 1.35, 0],
+                      opacity: [1, 1, 0],
+                      rotate: p.isStar ? [0, 220] : 0,
                     }}
-                  />
-                )}
-              </motion.div>
-            );
-          })}
+                    transition={{
+                      duration: 1.8,
+                      repeat: Infinity,
+                      delay: p.delay * 0.75,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="absolute pointer-events-none flex items-center justify-center"
+                    style={{
+                      width: p.size,
+                      height: p.size,
+                      color: p.color,
+                    }}
+                  >
+                    {p.isStar ? (
+                      <SparkleStarIcon className="w-full h-full drop-shadow-[0_0_10px_currentColor]" />
+                    ) : (
+                      <div
+                        className="w-full h-full rounded-full"
+                        style={{
+                          backgroundColor: p.color,
+                          boxShadow: `0 0 10px ${p.color}, 0 0 18px ${p.color}`,
+                        }}
+                      />
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Central Luminous Energy Core Orb (Interactive Micro-Action) */}
           <motion.button
             whileHover={{ scale: 1.25, rotate: 15 }}
             whileTap={{ scale: 0.85 }}
             onClick={handleOrbClick}
-            className="relative w-10 h-10 rounded-full bg-gradient-to-tr from-[#00f298] via-cyan-300 to-white flex items-center justify-center shadow-[0_0_25px_#00f298,0_0_45px_#38bdf8,0_0_70px_#c084fc] z-20 cursor-pointer pointer-events-auto group focus:outline-none"
-            title="Click for celebratory fireworks burst!"
+            className={`relative w-10 h-10 rounded-full bg-gradient-to-tr from-[#00f298] via-cyan-300 to-white flex items-center justify-center z-20 cursor-pointer pointer-events-auto group focus:outline-none transition-shadow duration-300 ${
+              isBlasting
+                ? "shadow-[0_0_35px_#ffffff,0_0_60px_#00f298,0_0_95px_#38bdf8]"
+                : isConnected
+                ? "shadow-[0_0_24px_#00f298,0_0_42px_#38bdf8,0_0_65px_#c084fc]"
+                : "shadow-[0_0_14px_rgba(0,242,152,0.55),0_0_24px_rgba(56,189,248,0.35)]"
+            }`}
+            title="Click for celebratory blast!"
           >
             {/* Inner 4-point Diamond Star */}
             <SparkleStarIcon
               className="w-5 h-5 text-slate-950 animate-spin group-hover:text-emerald-900"
-              style={{ animationDuration: "6s" }}
+              style={{ animationDuration: isConnected ? "3.5s" : "8s" }}
             />
-            {/* Floating Spark Pop on Click */}
-            <AnimatePresence>
-              {burstActive && (
-                <motion.span
-                  initial={{ opacity: 1, y: 0, scale: 0.8 }}
-                  animate={{ opacity: 0, y: -30, scale: 1.4 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7, ease: "easeOut" }}
-                  className="absolute -top-7 text-xs font-mono font-black text-[#00f298] whitespace-nowrap drop-shadow-[0_0_10px_#00f298] pointer-events-none"
-                >
-                  🎉 Sparkle Blast!
-                </motion.span>
-              )}
-            </AnimatePresence>
           </motion.button>
         </motion.div>
       </div>
@@ -447,39 +492,61 @@ const OurStory = () => {
   const { isDark } = useTheme();
   const [selectedEra, setSelectedEra] = useState("all");
   const [expandedMilestones, setExpandedMilestones] = useState({});
-  const [activeCelebration, setActiveCelebration] = useState({});
-  const [reactions, setReactions] = useState({
-    m1: 38,
-    m2: 52,
-    m3: 89,
-    m4: 67,
-    m5: 114,
-  });
   const timelineRef = useRef(null);
 
   const toggleMilestone = (id) => {
     setExpandedMilestones((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleCelebrate = (id, e) => {
-    e?.stopPropagation();
-    setReactions((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
-    setActiveCelebration((prev) => ({ ...prev, [id]: true }));
-    setTimeout(() => {
-      setActiveCelebration((prev) => ({ ...prev, [id]: false }));
-    }, 700);
-  };
+  // Active Scroll-linked laser spine: deterministic viewport geometry -> zero gap at orb center
+  const effectiveProgress = useMotionValue(0);
 
-  // Active Scroll-linked laser spine: tracks timeline line from center to center
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 50%", "end 50%"],
-  });
+  useEffect(() => {
+    const syncProgress = () => {
+      const spineEl = timelineRef.current;
+      if (!spineEl || spineEl.offsetHeight < 250) {
+        effectiveProgress.set(0);
+        return;
+      }
 
-  const spineScaleY = useSpring(scrollYProgress, {
-    stiffness: 350,
-    damping: 35,
-    restDelta: 0.0005,
+      const rect = spineEl.getBoundingClientRect();
+      const guideY = window.innerHeight * 0.58;
+      const raw = (guideY - rect.top) / rect.height;
+      let progress = Math.max(0, Math.min(1, raw));
+
+      // On tall/zoomed screens or short filtered eras, complete smoothly at page bottom
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll > 200 && window.scrollY > 40 && window.scrollY >= maxScroll - 24) {
+        progress = 1;
+      }
+
+      effectiveProgress.set(progress);
+    };
+
+    const rafId = requestAnimationFrame(syncProgress);
+    window.addEventListener("scroll", syncProgress, { passive: true });
+    document.addEventListener("scroll", syncProgress, { passive: true, capture: true });
+    window.addEventListener("resize", syncProgress);
+
+    let ro;
+    if (typeof ResizeObserver !== "undefined" && timelineRef.current) {
+      ro = new ResizeObserver(syncProgress);
+      ro.observe(timelineRef.current);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", syncProgress);
+      document.removeEventListener("scroll", syncProgress, { capture: true });
+      window.removeEventListener("resize", syncProgress);
+      if (ro) ro.disconnect();
+    };
+  }, [effectiveProgress, selectedEra]);
+
+  const spineScaleY = useSpring(effectiveProgress, {
+    stiffness: 700,
+    damping: 42,
+    restDelta: 0.002,
   });
 
   const filteredMilestones = MILESTONES.filter((m) =>
@@ -488,7 +555,7 @@ const OurStory = () => {
 
   return (
     <div
-      className="relative w-full min-h-screen transition-colors duration-500 flex flex-col justify-between overflow-x-hidden sparkle-page-bg text-slate-900 dark:text-white"
+      className="relative w-full min-h-screen transition-colors duration-500 flex flex-col justify-between overflow-x-clip sparkle-page-bg text-slate-900 dark:text-white"
     >
       {/* Universal Fixed Navbar */}
       <Navbar />
@@ -793,16 +860,11 @@ const OurStory = () => {
                             className={`absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${item.accentGrad} opacity-80 group-hover/card:opacity-100 transition-opacity`}
                           />
 
-                          {/* Card Header Meta Tags & Interactive Reaction */}
+                          {/* Card Header Meta Tags */}
                           <div className="flex flex-wrap items-center gap-2 mb-4 relative z-10">
                             {/* Mobile-friendly Year Pill */}
                             <span className="lg:hidden px-3 py-1 rounded-full text-xs font-mono font-black bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm">
                               {item.year}
-                            </span>
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-mono font-bold border ${item.tagClass}`}
-                            >
-                              {item.phase}
                             </span>
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-bold font-mono ${
@@ -813,37 +875,6 @@ const OurStory = () => {
                             >
                               📅 {item.date}
                             </span>
-
-                            {/* Interactive Celebrate Reaction Counter with Floating Particle Pop */}
-                            <div className="relative ml-auto">
-                              <AnimatePresence>
-                                {activeCelebration[item.id] && (
-                                  <motion.span
-                                    initial={{ opacity: 1, y: 0, scale: 0.8 }}
-                                    animate={{ opacity: 0, y: -22, scale: 1.3 }}
-                                    exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.65, ease: "easeOut" }}
-                                    className="absolute -top-4 right-1 text-xs font-black text-[#00f298] pointer-events-none select-none drop-shadow-[0_0_8px_#00f298]"
-                                  >
-                                    +1 ✦
-                                  </motion.span>
-                                )}
-                              </AnimatePresence>
-                              <motion.button
-                                whileHover={{ scale: 1.12 }}
-                                whileTap={{ scale: 0.88 }}
-                                onClick={(e) => handleCelebrate(item.id, e)}
-                                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer ${
-                                  isDark
-                                    ? "bg-white/5 hover:bg-emerald-500/20 text-[#00f298] border border-white/10 hover:border-emerald-400/40"
-                                    : "bg-slate-100 hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-300"
-                                }`}
-                                title="Applaud this milestone"
-                              >
-                                <span className="text-xs">✦</span>
-                                <span>{reactions[item.id] || 42}</span>
-                              </motion.button>
-                            </div>
                           </div>
 
                           {/* Card Title */}
@@ -891,7 +922,6 @@ const OurStory = () => {
 
                           {/* Mobile & Tablet Milestone Focus Pill (Ensures takeaway & stats are never lost on small devices) */}
                           <div className="lg:hidden mt-4 p-3.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 dark:bg-emerald-500/10 flex items-start gap-2.5">
-                            <span className="text-sm flex-shrink-0 mt-0.5">✨</span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 mb-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -1008,7 +1038,7 @@ const OurStory = () => {
                       >
 
                         <div className="relative">
-                          {/* Milestone Phase & Index Tag */}
+                          {/* Milestone Index Tag */}
                           <div
                             className={`flex items-center gap-2 mb-1.5 ${
                               isEven ? "justify-start" : "justify-end"
@@ -1016,9 +1046,6 @@ const OurStory = () => {
                           >
                             <span className="text-[10px] font-mono font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-[#00f298] border border-emerald-500/25">
                               Milestone 0{index + 1}
-                            </span>
-                            <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">
-                              • {item.phase}
                             </span>
                           </div>
 
@@ -1039,15 +1066,12 @@ const OurStory = () => {
                             whileHover={{ y: -6, scale: 1.03 }}
                             whileTap={{ scale: 0.98 }}
                             transition={{ type: "spring", stiffness: 350, damping: 20 }}
-                            className={`mt-3 relative z-10 max-w-sm rounded-2xl p-5 border backdrop-blur-xl shadow-lg transition-all duration-300 cursor-pointer group/spotlight text-left ${
+                            className={`mt-3 relative z-10 max-w-sm rounded-2xl p-5 border backdrop-blur-xl shadow-lg transition-all duration-300 group/spotlight text-left overflow-hidden ${
                               isDark
                                 ? "bg-slate-900/85 border-white/10 shadow-black/40 hover:border-emerald-400/50 hover:shadow-[0_15px_30px_-10px_rgba(0,242,152,0.2)]"
                                 : "bg-white/95 border-slate-200/90 shadow-slate-200/60 hover:border-emerald-500/50 hover:shadow-[0_15px_30px_-10px_rgba(16,185,129,0.2)]"
                             }`}
-                            onClick={(e) => handleCelebrate(item.id, e)}
                           >
-                            {/* Ambient Shimmer Sheen on Hover */}
-                            <div className="absolute inset-0 -translate-x-full group-hover/spotlight:translate-x-[200%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 dark:via-white/[0.05] to-transparent pointer-events-none rounded-2xl -skew-x-12" />
 
                             <div className="flex items-center justify-between gap-2 mb-2">
                               <div className="flex items-center gap-2">
@@ -1086,31 +1110,6 @@ const OurStory = () => {
                                   {item.highlightWord}
                                 </span>
                               </div>
-
-                              {/* Celebration Star Clicker with Animated +1 Pop */}
-                              <div className="relative">
-                                <AnimatePresence>
-                                  {activeCelebration[item.id] && (
-                                    <motion.span
-                                      initial={{ opacity: 1, y: 0, scale: 0.8 }}
-                                      animate={{ opacity: 0, y: -20, scale: 1.25 }}
-                                      exit={{ opacity: 0 }}
-                                      transition={{ duration: 0.6, ease: "easeOut" }}
-                                      className="absolute -top-4 right-0 text-xs font-black text-[#00f298] pointer-events-none select-none drop-shadow-[0_0_8px_#00f298]"
-                                    >
-                                      +1 ✦
-                                    </motion.span>
-                                  )}
-                                </AnimatePresence>
-                                <motion.span
-                                  whileHover={{ scale: 1.25 }}
-                                  whileTap={{ scale: 0.8 }}
-                                  className="text-xs text-amber-400 opacity-80 group-hover/spotlight:opacity-100 transition-opacity ml-1 cursor-pointer"
-                                  title="Click to celebrate"
-                                >
-                                  ✨
-                                </motion.span>
-                              </div>
                             </div>
 
                             <div className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-1.5 group-hover/spotlight:text-emerald-500 dark:group-hover/spotlight:text-emerald-300 transition-colors">
@@ -1125,11 +1124,11 @@ const OurStory = () => {
                             <div
                               className={`mt-3 pt-2.5 border-t ${
                                 isDark ? "border-white/10" : "border-slate-100"
-                              } flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400`}
+                              } flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400`}
                             >
                               <span>Chapter Focus</span>
-                              <span className="text-emerald-500 group-hover/spotlight:translate-x-1 transition-transform">
-                                ✦ Explored
+                              <span className="text-emerald-700 dark:text-emerald-400 group-hover/spotlight:translate-x-1 transition-transform">
+                                Explored
                               </span>
                             </div>
                           </motion.div>
@@ -1152,7 +1151,7 @@ const OurStory = () => {
         {/* BOTTOM CALL-TO-ACTION BANNER                                        */}
         {/* =================================================================== */}
         <section className="relative z-10 w-full my-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-          <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-2xl">
+          <div className="preserve-dark relative rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-2xl">
             {/* Specular Radial Glow */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.25),_transparent_70%)] pointer-events-none" />
 

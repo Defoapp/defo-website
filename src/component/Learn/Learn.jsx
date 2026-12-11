@@ -763,7 +763,7 @@ const Learn = () => {
           )}
 
           {/* Bottom CTA Banner */}
-          <section className="mt-16 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-2xl relative">
+          <section className="preserve-dark mt-16 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-2xl relative">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.22),_transparent_70%)] pointer-events-none" />
             <div className="relative z-10 max-w-2xl mx-auto">
               <h3

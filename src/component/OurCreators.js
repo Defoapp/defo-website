@@ -489,7 +489,7 @@ const OurCreators = () => {
           )}
 
           {/* Join Creator CTA Banner */}
-          <section className="mt-16 sm:mt-20 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-2xl relative">
+          <section className="preserve-dark mt-16 sm:mt-20 rounded-3xl overflow-hidden p-8 sm:p-12 text-center bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-800 text-white shadow-2xl relative">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.22),_transparent_70%)] pointer-events-none" />
             <div className="relative z-10 max-w-2xl mx-auto">
               <span className="inline-block text-xs uppercase tracking-widest font-extrabold px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md mb-4 border border-white/25">
